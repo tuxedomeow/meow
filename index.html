@@ -1,0 +1,2292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8eee8">
+  <title>seolaandbona</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", "Noto Sans KR", sans-serif;
+      background: #e8eee8;
+      color: #17231f;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      background-color: #e8eee8;
+      background-image: linear-gradient(135deg, rgba(255,255,255,.62), transparent 44%),
+        repeating-linear-gradient(120deg, transparent 0 42px, rgba(29,63,52,.025) 43px 44px);
+    }
+
+    button { font: inherit; }
+
+    main {
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .device {
+      position: relative;
+      width: min(358px, 88vw, calc((100svh - 40px) * .462));
+      aspect-ratio: 390 / 844;
+      padding: 8px;
+      overflow: hidden;
+      border: 1px solid #57615c;
+      border-radius: 52px;
+      background: #171a19;
+      box-shadow: 0 38px 80px rgba(30, 48, 39, .2), 0 8px 18px rgba(30, 48, 39, .12), inset 0 0 0 2px #383d3a;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 44px;
+      isolation: isolate;
+      background: #66836f;
+      color: white;
+    }
+
+    .wallpaper {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background: url("./wallpaper.jpg") center 42% / cover;
+      transform: scale(1.02);
+    }
+
+    .wallpaper::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,24,19,.28), transparent 35%, rgba(7,18,14,.62));
+      content: "";
+    }
+
+    .dynamic-island {
+      position: absolute;
+      z-index: 5;
+      top: 11px;
+      left: 50%;
+      width: 92px;
+      height: 27px;
+      transform: translateX(-50%);
+      border-radius: 20px;
+      background: #080909;
+    }
+
+    .status-bar {
+      position: absolute;
+      z-index: 4;
+      top: 13px;
+      right: 24px;
+      left: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 1px 5px rgba(0,0,0,.25);
+    }
+
+    .status-bar.dark { color: #26352d; text-shadow: none; }
+    .screen[data-state="passcode"] .status-time { visibility: hidden; }
+
+    .status-icons { display: flex; align-items: center; gap: 5px; }
+
+    .signal {
+      display: inline-flex;
+      height: 12px;
+      align-items: end;
+      gap: 2px;
+    }
+
+    .signal i { width: 3px; border-radius: 2px; background: currentColor; }
+    .signal i:nth-child(1) { height: 5px; }
+    .signal i:nth-child(2) { height: 7px; }
+    .signal i:nth-child(3) { height: 9px; }
+    .signal i:nth-child(4) { height: 12px; }
+
+    .battery {
+      position: relative;
+      width: 18px;
+      height: 9px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+    }
+
+    .battery::before {
+      position: absolute;
+      inset: 2px 3px 2px 2px;
+      border-radius: 1px;
+      background: currentColor;
+      content: "";
+    }
+
+    .battery::after {
+      position: absolute;
+      top: 2px;
+      right: -3px;
+      width: 2px;
+      height: 4px;
+      border-radius: 0 2px 2px 0;
+      background: currentColor;
+      content: "";
+    }
+
+    .lock-screen {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      transition: opacity .32s ease, transform .42s ease;
+    }
+
+    .lock-screen.is-hidden { opacity: 0; pointer-events: none; transform: scale(1.025); }
+
+    .passcode-screen {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity .28s ease, transform .32s ease;
+    }
+
+    .passcode-screen.is-active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .passcode-screen .passcode { bottom: 8%; }
+
+    .lock-heading {
+      position: absolute;
+      top: 13%;
+      right: 0;
+      left: 0;
+      text-align: center;
+      text-shadow: 0 2px 16px rgba(0,0,0,.22);
+    }
+
+    .lock-date { margin-bottom: 2px; font-size: 14px; font-weight: 500; }
+    .lock-time { font-size: clamp(50px, 16vw, 64px); font-weight: 400; line-height: 1.08; }
+
+    .notification {
+      position: absolute;
+      top: 36%;
+      right: 15px;
+      left: 15px;
+      padding: 12px 14px 13px;
+      border: 1px solid rgba(255,255,255,.34);
+      border-radius: 19px;
+      background: rgba(248,250,247,.82);
+      color: #202b26;
+      box-shadow: 0 8px 24px rgba(0,0,0,.1);
+      backdrop-filter: blur(18px);
+    }
+
+    .notification-top { display: flex; justify-content: space-between; color: #66716b; font-size: 10px; font-weight: 700; }
+    .notification-title { margin-top: 6px; font-size: 13px; font-weight: 700; }
+    .notification-copy { margin-top: 2px; font-size: 12px; }
+
+    .passcode {
+      position: absolute;
+      right: 0;
+      bottom: 8%;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-shadow: 0 1px 8px rgba(0,0,0,.25);
+    }
+
+    .passcode-label { margin-bottom: 11px; font-size: 13px; font-weight: 500; }
+
+    .passcode-dots { display: flex; gap: 13px; min-height: 10px; margin-bottom: 15px; }
+    .passcode-dots span { width: 8px; height: 8px; border: 1px solid white; border-radius: 50%; }
+    .passcode-dots span.filled { background: white; }
+    .passcode-dots.shake { animation: shake .28s linear; }
+
+    .keypad {
+      display: grid;
+      width: 220px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 13px;
+    }
+
+    .key {
+      display: flex;
+      width: 58px;
+      height: 58px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      justify-self: center;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      color: white;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0,0,0,.2);
+      backdrop-filter: blur(8px);
+      transition: background .16s ease, transform .16s ease;
+    }
+
+    .key:hover { background: rgba(255,255,255,.34); }
+    .key:active { transform: scale(.93); }
+    .key-number { font-size: 21px; line-height: 1; }
+    .key-letters { margin-top: 2px; font-size: 6px; font-weight: 700; letter-spacing: .1em; }
+    .key-action { border-color: transparent; background: transparent; font-size: 11px; }
+    .key-action:hover { background: rgba(255,255,255,.12); }
+
+    .utility-button {
+      position: absolute;
+      bottom: 18px;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      color: white;
+      cursor: pointer;
+      font-size: 17px;
+      backdrop-filter: blur(8px);
+    }
+
+    .utility-button.left { left: 22px; }
+    .utility-button.right { right: 22px; }
+    .home-indicator {
+      position: absolute;
+      z-index: 6;
+      bottom: 0;
+      left: 50%;
+      width: 144px;
+      height: 38px;
+      padding: 0;
+      transform: translateX(-50%);
+      border: 0;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .home-indicator::after {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      width: 104px;
+      height: 4px;
+      transform: translateX(-50%);
+      border-radius: 4px;
+      background: rgba(255,255,255,.9);
+      content: "";
+    }
+
+    .home-indicator.dark::after { background: rgba(24,33,28,.76); }
+
+    .home-screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.98);
+      transition: opacity .3s ease .08s, transform .36s ease;
+    }
+
+    .home-screen.is-active { opacity: 1; pointer-events: auto; transform: scale(1); }
+    .home-date { position: absolute; top: 12%; left: 23px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.3); }
+    .widget { position: absolute; top: 16%; right: 17px; left: 17px; padding: 13px 15px; border: 1px solid rgba(255,255,255,.38); border-radius: 19px; background: rgba(249,250,247,.8); color: #24352e; backdrop-filter: blur(20px); }
+    .widget-label { color: #6b796f; font-size: 10px; font-weight: 700; }
+    .widget-main { margin-top: 3px; font-size: 18px; font-weight: 700; }
+    .widget-sub { margin-top: 2px; color: #52635a; font-size: 11px; }
+    .dday-widget { display: flex; min-height: 92px; flex-direction: column; justify-content: space-between; padding: 11px 15px; border-color: rgba(255,255,255,.5); background: rgba(247,249,245,.68); color: #24352e; backdrop-filter: blur(16px); }
+    .dday-owner { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+    .dday-heart { color: #e27783; font-size: 17px; line-height: 1; }
+    .dday-count { display: flex; align-items: baseline; justify-content: flex-end; }
+    .dday-number { font-size: 28px; font-weight: 700; line-height: 1; }
+
+    .app-grid {
+      position: absolute;
+      top: 39%;
+      right: 22px;
+      left: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 10px;
+    }
+
+    .app-button { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; border: 0; background: transparent; color: white; cursor: pointer; font-size: 10px; font-weight: 500; text-shadow: 0 1px 5px rgba(0,0,0,.48); }
+    .app-button:disabled { cursor: default; opacity: 1; }
+    .app-button:disabled:hover .app-icon { transform: none; }
+    .app-icon { display: block; width: 50px; height: 50px; overflow: hidden; border: 1px solid rgba(255,255,255,.58); border-radius: 14px; background: #e7e5df; box-shadow: 0 5px 12px rgba(0,0,0,.18); transition: transform .18s ease; }
+    .app-icon-image { display: block; width: 100%; height: 100%; }
+    .app-button:hover .app-icon { transform: translateY(-3px); }
+
+    .app-view {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #f5f6f1;
+      color: #24332c;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    .app-view.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .app-bar { display: flex; min-height: 94px; align-items: end; justify-content: space-between; padding: 0 20px 14px; border-bottom: 1px solid #e3e8e1; }
+    .app-view.is-photos .app-bar { min-height: 81px; padding: 0 19px 10px; border: 0; }
+    .app-view.is-photos .app-title { padding-left: 9px; font-size: 23px; }
+    .app-view.is-photos .app-back { width: 30px; height: 30px; background: transparent; color: #1677e8; font-size: 23px; }
+    .app-view.is-photos .app-content { position: relative; display: flex; min-height: 0; flex-direction: column; overflow: hidden; padding: 0; background: #fff; color: #171717; }
+    .app-view.is-music .app-bar { min-height: 79px; padding: 0 17px 9px; border: 0; }
+    .app-view.is-music .app-content { display: flex; min-height: 0; flex-direction: column; overflow: hidden; padding: 0; background: #fff; color: #171717; }
+    .app-view.is-instagram .app-bar { min-height: 80px; padding: 38px 17px 10px; border: 0; }
+    .app-view.is-instagram .app-title { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-style: italic; }
+    .app-view.is-instagram .app-content { display: flex; min-height: 0; flex-direction: column; overflow: hidden; padding: 0; background: #fff; color: #1c1c1e; }
+    .app-view.is-safari .app-bar { min-height: 79px; padding: 37px 18px 10px; border: 0; background: #f2f2f7; }
+    .app-view.is-safari .app-title { padding-left: 9px; font-size: 19px; }
+    .app-view.is-safari .app-content { display: flex; min-height: 0; flex-direction: column; overflow: hidden; padding: 0; background: #f2f2f7; color: #1c1c1e; }
+    .app-back { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #e8eee8; color: #344a3d; cursor: pointer; font-size: 19px; }
+    .app-title { flex: 1; padding-left: 12px; font-size: 17px; font-weight: 700; }
+    .app-content { min-height: 0; flex: 1; overflow: auto; padding: 20px; }
+    .app-view.is-calendar .app-bar { display: none; }
+    .app-view.is-calendar .app-content { display: flex; overflow: hidden; padding: 0; background: #fff; color: #171717; }
+    .app-view.is-messages .app-content { display: flex; flex-direction: column; }
+    .app-view.is-notes { background: #f2f2f7; color: #1c1c1e; }
+    .app-view.is-notes .app-bar { min-height: 83px; padding: 37px 18px 10px; border: 0; background: #f2f2f7; }
+    .app-view.is-notes .app-back { width: 30px; height: 30px; background: transparent; color: #e5a900; font-size: 25px; }
+    .app-view.is-notes .app-title { padding-left: 8px; font-size: 17px; }
+    .app-view.is-notes .app-content { display: flex; min-height: 0; flex-direction: column; overflow: hidden; padding: 0; background: #f2f2f7; color: #1c1c1e; }
+    .notes-list-view { display: flex; min-height: 0; flex: 1; flex-direction: column; padding: 0 13px 10px; }
+    .notes-search { display: flex; height: 35px; flex: 0 0 35px; align-items: center; gap: 7px; margin-bottom: 17px; padding: 0 10px; border-radius: 9px; background: #e3e3e8; color: #8e8e93; font-size: 12px; }
+    .notes-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #1c1c1e; font: inherit; }
+    .notes-search input::placeholder { color: #8e8e93; }
+    .notes-section-title { margin: 0 0 8px 9px; color: #6d6d72; font-size: 12px; font-weight: 600; }
+    .notes-list { min-height: 0; flex: 1; overflow-y: auto; border-radius: 10px; background: #fff; }
+    .note-row { display: flex; width: 100%; min-height: 61px; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border: 0; border-bottom: 1px solid #e6e6e9; background: #fff; color: inherit; text-align: left; cursor: pointer; }
+    .note-row:last-child { border-bottom: 0; }
+    .note-row-copy { min-width: 0; flex: 1; }
+    .note-row-title { display: block; overflow: hidden; margin-bottom: 3px; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .note-row-preview { display: block; overflow: hidden; color: #8a8a8f; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .note-row-meta { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; color: #929297; font-size: 9px; }
+    .note-row-image { display: grid; width: 37px; height: 37px; place-items: center; border-radius: 5px; background: #eef0ea; color: #77876c; font-size: 19px; }
+    .notes-empty { padding: 30px 10px; color: #85858b; font-size: 12px; text-align: center; }
+    .notes-toolbar { display: flex; min-height: 44px; flex: 0 0 44px; align-items: center; justify-content: space-between; padding: 0 5px; color: #77777c; font-size: 9px; }
+    .notes-compose { width: 36px; height: 36px; border: 0; background: transparent; color: #df9d00; cursor: pointer; font-size: 23px; }
+    .note-editor-view { display: flex; min-height: 0; flex: 1; flex-direction: column; padding: 9px 19px 18px; background: #fff; }
+    .note-editor-date { margin-bottom: 11px; color: #8e8e93; font-size: 10px; text-align: center; }
+    .note-editor-title { width: 100%; margin-bottom: 9px; padding: 0; border: 0; outline: 0; background: transparent; color: #1c1c1e; font: inherit; font-size: 21px; font-weight: 700; }
+    .note-editor-title::placeholder { color: #b6b6bb; }
+    .note-editor-body { width: 100%; min-height: 0; flex: 1; resize: none; padding: 0; border: 0; outline: 0; background: transparent; color: #2c2c2e; font: inherit; font-size: 13px; line-height: 1.65; }
+    .note-editor-body::placeholder { color: #b6b6bb; }
+    .app-view.is-phone { background: #fff; color: #111; }
+    .app-view.is-phone .app-bar { display: none; }
+    .app-view.is-phone .app-content { display: flex; min-height: 0; flex-direction: column; overflow: hidden; padding: 0; background: #fff; color: #111; }
+    .phone-app { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; padding-bottom: 10px; background: #fff; color: #111; }
+    .phone-page-heading { display: flex; min-height: 82px; flex: 0 0 82px; align-items: end; justify-content: space-between; gap: 8px; padding: 38px 14px 9px; }
+    .phone-page-heading h2 { min-width: 0; flex: 1; overflow: hidden; margin: 0; font-size: 22px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .phone-back { flex: 0 0 auto; padding: 3px 0; border: 0; background: transparent; color: #1684f8; cursor: pointer; font: inherit; font-size: 25px; line-height: 1; }
+    .phone-heading-action { flex: 0 0 auto; }
+    .phone-heading-action { padding: 3px 0; border: 0; background: transparent; color: #1684f8; cursor: pointer; font: inherit; font-size: 12px; }
+    .phone-search { display: flex; height: 33px; flex: 0 0 33px; align-items: center; gap: 7px; margin: 2px 12px 8px; padding: 0 9px; border-radius: 9px; background: #eeeef0; color: #8e8e93; font-size: 13px; }
+    .phone-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #1c1c1e; font: inherit; }
+    .phone-search input::placeholder { color: #929297; }
+    .phone-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+    .phone-section-label { margin: 3px 14px 5px; color: #85858b; font-size: 10px; font-weight: 600; }
+    .phone-call-row, .phone-contact-row { display: flex; width: 100%; min-height: 51px; align-items: center; gap: 10px; padding: 6px 13px; border: 0; border-bottom: 1px solid #e8e8eb; background: #fff; color: inherit; text-align: left; cursor: default; }
+    .phone-call-avatar, .phone-contact-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: var(--contact-color, #d8d8dc); color: #fff; font-size: 13px; font-weight: 600; }
+    .phone-call-copy, .phone-contact-copy { min-width: 0; flex: 1; }
+    .phone-call-name, .phone-contact-name { display: block; overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .phone-call-subtitle, .phone-contact-subtitle { display: block; overflow: hidden; margin-top: 3px; color: #85858b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .phone-call-row.is-missed .phone-call-name, .phone-call-row.is-missed .phone-call-direction { color: #f04438; }
+    .phone-call-direction { margin-right: 3px; color: #8b8b91; font-size: 12px; }
+    .phone-call-time { flex: 0 0 auto; color: #8b8b91; font-size: 9px; }
+    .phone-row-action { flex: 0 0 auto; padding: 7px; color: #1684f8; font-size: 17px; }
+    .phone-tabs { display: grid; min-height: 52px; flex: 0 0 52px; grid-template-columns: repeat(5, 1fr); align-items: center; margin-bottom: 8px; border-top: 1px solid #e6e6e9; background: rgba(255,255,255,.98); }
+    .phone-tab { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 0; border: 0; background: transparent; color: #a0a0a4; cursor: pointer; font-size: 8px; }
+    .phone-tab-icon { font-size: 18px; line-height: 1; }
+    .phone-tab.is-active { color: #087cf0; }
+    .phone-tab:disabled { cursor: default; opacity: .48; }
+    .phone-empty { padding: 28px 12px; color: #929297; font-size: 11px; text-align: center; }
+    .phone-keypad-view { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+    .phone-dial-display { display: flex; min-height: 67px; flex: 0 0 67px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 38px 0; }
+    .phone-dial-number { width: 100%; min-width: 0; overflow: visible; color: #111; font-size: clamp(16px, 5.6vw, 24px); font-weight: 400; letter-spacing: 0; text-align: center; text-overflow: clip; white-space: nowrap; }
+    .phone-add-contact { min-height: 16px; padding: 0; border: 0; background: transparent; color: #1684f8; cursor: pointer; font-size: 11px; }
+    .phone-keypad-grid { display: grid; width: min(78%, 252px); min-height: 0; flex: 1; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); align-self: center; align-items: center; justify-items: center; gap: 3px 10px; padding: 5px 0; }
+    .phone-key { display: flex; width: min(19vw, 64px); max-width: 64px; height: min(19vw, 64px); max-height: 64px; flex-direction: column; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: #e6e6e8; color: #080808; cursor: pointer; }
+    .phone-key:active { background: #d3d3d7; }
+    .phone-key-number { font-size: 26px; font-weight: 400; line-height: 1; }
+    .phone-key-letters { min-height: 9px; margin-top: 2px; font-size: 7px; font-weight: 700; letter-spacing: .12em; line-height: 1; }
+    .phone-key.key-symbol .phone-key-number { font-size: 24px; }
+    .phone-actions { position: relative; display: flex; min-height: 62px; flex: 0 0 62px; align-items: center; justify-content: center; }
+    .phone-call-button { display: grid; width: 61px; height: 61px; place-items: center; border: 0; border-radius: 50%; background: #30c65a; color: white; cursor: pointer; font-size: 27px; }
+    .phone-call-button:disabled { background: #a9deb6; cursor: default; }
+    .phone-message-banner { position: absolute; z-index: 8; top: 47px; right: 9px; left: 9px; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid rgba(0,0,0,.06); border-radius: 14px; background: rgba(250,250,252,.96); box-shadow: 0 5px 18px rgba(0,0,0,.18); color: #18181a; text-align: left; cursor: pointer; backdrop-filter: blur(18px); }
+    .phone-message-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: #ac7f98; color: white; font-size: 14px; font-weight: 700; }
+    .phone-message-copy { min-width: 0; flex: 1; }
+    .phone-message-topline { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; font-size: 10px; font-weight: 700; }
+    .phone-message-time { color: #85858b; font-size: 9px; font-weight: 400; }
+    .phone-message-preview { overflow: hidden; color: #4a4a4e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .phone-delete-button { position: absolute; left: calc(50% + 73px); display: grid; width: 34px; height: 29px; place-items: center; border: 0; border-radius: 7px; background: #e6e6e8; color: #222; cursor: pointer; font-size: 17px; }
+    .phone-contact-detail { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: center; overflow-y: auto; padding: 12px 18px; }
+    .phone-contact-detail .phone-contact-avatar, .phone-call-screen .phone-contact-avatar { width: 76px; height: 76px; flex-basis: 76px; margin: 4px 0 10px; font-size: 27px; }
+    .phone-contact-detail h3 { margin: 0; font-size: 20px; }
+    .phone-contact-detail p { margin: 5px 0 16px; color: #77777c; font-size: 11px; }
+    .phone-detail-actions { display: flex; width: 100%; justify-content: center; gap: 15px; margin-bottom: 18px; }
+    .phone-detail-action { display: grid; width: 48px; height: 48px; place-items: center; border: 0; border-radius: 50%; background: #eaf3ff; color: #1684f8; cursor: pointer; font-size: 19px; }
+    .phone-detail-card { width: 100%; padding: 11px 12px; border-radius: 10px; background: #f1f1f3; font-size: 11px; }
+    .phone-call-screen { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: space-between; padding: 55px 20px 24px; background: linear-gradient(180deg, #f8f8fa, #ededf1); text-align: center; }
+    .phone-call-screen h2 { margin: 0 0 6px; font-size: 23px; }
+    .phone-call-screen p { margin: 0; color: #77777c; font-size: 12px; }
+    .phone-call-status { margin-top: 23px !important; color: #55555a !important; }
+    .phone-end-call { display: grid; width: 58px; height: 58px; place-items: center; border: 0; border-radius: 50%; background: #ff453a; color: white; cursor: pointer; font-size: 24px; transform: none; }
+    .phone-voicemail { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; color: #8e8e93; font-size: 12px; }
+    .app-view.is-camera .app-bar { display: none; }
+    .app-view.is-camera .app-content { position: relative; display: flex; overflow: hidden; padding: 0; background: #fff; }
+    .screen.is-camera-open .status-bar, .screen.is-camera-open .home-indicator { display: none; }
+    .camera-app { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+    .camera-preview, .camera-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .camera-preview { object-fit: cover; }
+    .camera-frame { position: absolute; z-index: 2; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+    .camera-back { position: absolute; z-index: 4; top: 5.3%; left: 2%; width: 11%; height: 6%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    .camera-play { position: absolute; z-index: 3; bottom: 2.8%; left: 50%; display: grid; width: 18%; height: auto; max-width: 64px; min-height: 0; aspect-ratio: 1 / 1; place-items: center; padding: 0; transform: translateX(-50%); border: 0; border-radius: 50%; background: transparent; color: #171717; cursor: pointer; }
+    .camera-play::before { width: 0; height: 0; margin-left: 2px; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 11px solid currentColor; content: ""; }
+    .camera-play:disabled { cursor: wait; }
+    .camera-play-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .app-view[data-message-view="inbox"] .app-title { visibility: hidden; }
+    .app-eyebrow { color: #738077; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+    .app-heading { margin: 7px 0 16px; font-size: 22px; line-height: 1.35; }
+    .app-card { margin: 0 0 10px; padding: 14px; border: 1px solid #e4e9e2; border-radius: 16px; background: white; }
+    .app-card strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .app-card p { margin: 0; color: #657269; font-size: 12px; line-height: 1.6; }
+
+    .photos-scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 0 10px 12px; }
+    .photos-section-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 1px 3px 11px; }
+    .photos-section-heading h2 { margin: 0; font-size: 21px; font-weight: 700; }
+    .photos-section-heading span { color: #828282; font-size: 10px; }
+    .photos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+    .photo-thumb { position: relative; overflow: hidden; aspect-ratio: 1; padding: 0; border: 0; background: #e6e6e6; cursor: pointer; }
+    .photo-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .18s ease; }
+    .photo-thumb:hover img { transform: scale(1.04); }
+    .photos-tabbar { display: grid; min-height: 53px; flex: 0 0 53px; grid-template-columns: repeat(4, 1fr); align-items: center; border-top: 1px solid #ededed; background: rgba(255,255,255,.97); }
+    .photos-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: transparent; color: #808080; cursor: pointer; font-size: 9px; }
+    .photos-tab span:first-child { font-size: 17px; line-height: 1; }
+    .photos-tab.is-active { color: #1677e8; }
+    .hidden-album-access { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 22px 24px; background: #fff; color: #1b1b1b; }
+    .hidden-album-access[hidden] { display: none; }
+    .hidden-access-cancel { align-self: flex-start; min-height: 34px; padding: 0 4px; border: 0; background: transparent; color: #1677e8; cursor: pointer; font-size: 14px; }
+    .hidden-access-title { margin: 24px 0 5px; font-size: 21px; font-weight: 700; }
+    .hidden-access-hint { margin: 0 0 22px; color: #777; font-size: 12px; }
+    .hidden-access-dots { display: flex; gap: 14px; margin-bottom: 25px; }
+    .hidden-access-dots span { width: 9px; height: 9px; border: 1px solid #8b8b8b; border-radius: 50%; }
+    .hidden-access-dots span.is-filled { border-color: #222; background: #222; }
+    .hidden-access-dots.is-error { animation: shake .28s linear; }
+    .hidden-access-keypad { display: grid; width: 224px; grid-template-columns: repeat(3, 1fr); gap: 12px 15px; }
+    .hidden-access-key { display: grid; width: 58px; height: 58px; place-items: center; justify-self: center; border: 1px solid #e1e1e1; border-radius: 50%; background: #f7f7f7; color: #242424; cursor: pointer; font-size: 22px; }
+    .hidden-access-key:active { background: #e9e9e9; }
+    .hidden-access-key.action { border-color: transparent; background: transparent; color: #666; font-size: 11px; }
+    .hidden-photo-back { margin-right: 7px; border: 0; background: transparent; color: #1677e8; cursor: pointer; font-size: 16px; }
+    .photo-viewer { position: absolute; z-index: 4; inset: 0; display: grid; grid-template-rows: 82px 1fr 54px; background: #080808; color: white; }
+    .photo-viewer[hidden] { display: none; }
+    .photo-viewer-top, .photo-viewer-bottom { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+    .photo-viewer-top { padding-top: 25px; }
+    .photo-viewer-top button, .photo-viewer-bottom button { min-width: 34px; min-height: 34px; border: 0; background: transparent; color: white; cursor: pointer; font-size: 20px; }
+    .photo-viewer-count { color: #e4e4e4; font-size: 12px; }
+    .photo-viewer-image { display: grid; min-height: 0; place-items: center; overflow: hidden; }
+    .photo-viewer-image img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; transition: transform .22s ease; transform-origin: center; user-select: none; }
+    .photo-viewer-image img.is-zoomed { transform: scale(2); cursor: zoom-out; }
+
+    .music-app { display: flex; min-height: 0; flex: 1; flex-direction: column; background: #fff; color: #191919; }
+    .music-scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 8px 14px 12px; }
+    .music-album-header { display: flex; align-items: center; gap: 13px; margin-bottom: 15px; }
+    .music-artwork { display: grid; width: 86px; height: 86px; flex: 0 0 86px; place-items: center; overflow: hidden; background: #e5e6e9; color: #aaa; font-size: 43px; }
+    .music-artwork-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .music-album-meta { min-width: 0; }
+    .music-album-title { overflow: hidden; margin: 0 0 5px; font-size: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .music-album-artist { margin: 0; color: #ca4367; font-size: 15px; }
+    .music-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+    .music-control { display: flex; height: 38px; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 7px; background: #ebebed; color: #c83f62; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .music-control span:first-child { font-size: 18px; }
+    .music-track-list { display: flex; flex-direction: column; }
+    .music-track-row { display: grid; min-height: 49px; grid-template-columns: minmax(0, 1fr) 38px; align-items: center; border-top: 1px solid #e7e7e9; }
+    .music-track-select { display: flex; min-width: 0; height: 48px; align-items: center; gap: 9px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+    .music-track-art { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; overflow: hidden; background: #e5e6e9; color: #aaa; font-size: 16px; }
+    .music-track-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .music-track-copy { min-width: 0; flex: 1; }
+    .music-track-title { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .music-track-subtitle { display: block; overflow: hidden; margin-top: 2px; color: #8a8a8e; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .music-track-row.is-active .music-track-title { color: #c83f62; }
+    .music-track-play { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 50%; background: #ebebed; color: #c83f62; cursor: pointer; font-size: 13px; }
+    .music-mini-player { display: grid; min-height: 57px; flex: 0 0 57px; grid-template-columns: 43px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 5px 9px; background: #ececee; }
+    .music-mini-art { display: grid; width: 39px; height: 39px; place-items: center; overflow: hidden; background: #d3d4d7; color: #8c8d90; font-size: 19px; }
+    .music-mini-art-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .music-mini-copy { min-width: 0; }
+    .music-mini-title { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .music-mini-artist { display: block; overflow: hidden; margin-top: 3px; color: #77777c; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .music-mini-actions { display: flex; align-items: center; gap: 7px; }
+    .music-mini-actions button { min-width: 30px; height: 32px; border: 0; background: transparent; color: #28282a; cursor: pointer; font-size: 18px; }
+    .music-mini-actions [data-music-toggle] { font-size: 22px; }
+    .music-progress { display: block; width: calc(100% - 18px); height: 3px; flex: 0 0 3px; align-self: center; margin: 0 9px; accent-color: #ca4367; }
+    .music-volume { display: flex; min-height: 30px; flex: 0 0 30px; align-items: center; gap: 7px; padding: 0 15px; color: #929296; font-size: 10px; }
+    .music-volume input { min-width: 0; flex: 1; height: 3px; accent-color: #b6b6ba; }
+    .music-tabs { display: grid; min-height: 45px; flex: 0 0 45px; grid-template-columns: repeat(5, 1fr); align-items: center; border-top: 1px solid #e9e9eb; background: #fff; }
+    .music-tab { display: grid; height: 42px; place-items: center; border: 0; background: transparent; color: #a0a0a4; cursor: pointer; font-size: 18px; }
+    .music-tab.is-active { color: #ca4367; }
+    .music-file-input { display: none; }
+
+    .safari-app { display: flex; min-height: 0; flex: 1; flex-direction: column; padding: 0 12px 8px; background: #f2f2f7; }
+    .safari-address { display: flex; min-height: 39px; flex: 0 0 39px; align-items: center; gap: 7px; margin-bottom: 20px; padding: 0 11px; border-radius: 10px; background: #e3e3e9; color: #85858b; font-size: 11px; }
+    .safari-address-icon { font-size: 13px; }
+    .safari-address input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #77777e; font: inherit; text-align: center; }
+    .safari-history-heading { margin: 0 4px 8px; color: #6f6f76; font-size: 11px; font-weight: 600; }
+    .safari-history { overflow-y: auto; border-radius: 10px; background: #fff; }
+    .safari-history-item { display: flex; min-height: 42px; align-items: center; gap: 9px; padding: 0 11px; border-bottom: 1px solid #e8e8eb; color: #28282b; font-size: 11px; }
+    .safari-history-item:last-child { border-bottom: 0; }
+    .safari-history-icon { color: #8d8d94; font-size: 13px; }
+    .safari-history-copy { min-width: 0; flex: 1; }
+    .safari-history-delete { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #a1a1a7; cursor: pointer; font-size: 17px; }
+    .safari-history-delete:hover { background: #f0f0f3; color: #55555a; }
+    .safari-toolbar { display: flex; min-height: 43px; flex: 0 0 43px; align-items: center; justify-content: space-around; margin-top: auto; color: #2183ed; }
+    .safari-toolbar span { display: grid; width: 32px; height: 32px; place-items: center; font-size: 20px; }
+    .safari-toolbar span.is-muted { color: #b6b6bd; }
+
+    .instagram-app { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; background: #fff; }
+    .instagram-feed { min-height: 0; flex: 1; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; touch-action: pan-y; }
+    .instagram-feed::-webkit-scrollbar { display: none; }
+    .instagram-stories { display: flex; gap: 11px; overflow-x: auto; padding: 9px 12px 12px; border-bottom: 1px solid #eee; scrollbar-width: none; }
+    .instagram-stories::-webkit-scrollbar { display: none; }
+    .instagram-story { display: flex; width: 52px; flex: 0 0 52px; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #444; cursor: pointer; font-size: 8px; }
+    .instagram-story-ring { display: grid; width: 48px; height: 48px; place-items: center; border: 2px solid transparent; border-radius: 50%; background: #fff; }
+    .instagram-story-ring.is-own { border-color: #db4b83; }
+    .instagram-story:first-child .instagram-story-ring { border-color: #db4b83; }
+    .instagram-story-ring img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .instagram-story-viewer { position: absolute; z-index: 4; inset: 0; display: grid; grid-template-rows: 37px 1fr; padding: 8px; background: #111; color: #fff; }
+    .instagram-story-viewer[hidden] { display: none; }
+    .instagram-story-viewer-top { display: flex; align-items: center; gap: 9px; }
+    .instagram-story-progress { height: 2px; flex: 1; overflow: hidden; border-radius: 2px; background: rgba(255,255,255,.38); }
+    .instagram-story-progress-fill { display: block; width: 0; height: 100%; background: #fff; }
+    .instagram-story-close { width: 30px; height: 30px; border: 0; background: transparent; color: white; cursor: pointer; font-size: 23px; }
+    .instagram-story-photo { display: grid; min-height: 0; place-items: center; overflow: hidden; }
+    .instagram-story-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .instagram-post { border-bottom: 1px solid #eee; }
+    .instagram-post-header { display: flex; height: 43px; align-items: center; gap: 8px; padding: 0 10px; }
+    .instagram-post-avatar { width: 27px; height: 27px; border: 2px solid #dd4b82; border-radius: 50%; object-fit: cover; }
+    .instagram-post-user { min-width: 0; flex: 1; overflow: hidden; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .instagram-post-more { border: 0; background: transparent; color: #333; font-size: 17px; }
+    .instagram-post-image { display: block; width: 100%; max-height: 380px; aspect-ratio: 1 / 1; object-fit: cover; background: #eee; }
+    .instagram-post-actions { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px; }
+    .instagram-post-actions button { display: grid; width: 27px; height: 27px; place-items: center; padding: 0; border: 0; border-radius: 50%; outline: none; background: transparent; box-shadow: none; color: #28282a; cursor: pointer; line-height: 1; -webkit-tap-highlight-color: transparent; }
+    .instagram-post-actions button:focus-visible { outline: 2px solid #c9c9ce; outline-offset: 2px; }
+    .instagram-action-icon { display: block; width: 22px; height: 22px; flex: 0 0 22px; background-image: url("./instagram-like-icons.png"); background-repeat: no-repeat; background-size: 80px 22px; }
+    .instagram-action-heart { background: none; fill: transparent; stroke: #242428; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: fill .15s ease, stroke .15s ease; }
+    .instagram-action-comment { background-position: -29px 0; }
+    .instagram-action-share { background-position: -58px 0; }
+    .instagram-post-actions button.is-liked .instagram-action-icon { transform: scale(1.12); }
+    .instagram-post-actions button.is-liked .instagram-action-heart { transform: none; fill: #e83e58; stroke: #e83e58; }
+    .instagram-post-caption { margin: 3px 10px 11px; font-size: 9px; line-height: 1.4; }
+    .instagram-tabs { display: grid; min-height: 45px; flex: 0 0 45px; grid-template-columns: repeat(5, 1fr); align-items: center; border-top: 1px solid #eee; background: #fff; }
+    .instagram-tabs button { height: 42px; border: 0; background: transparent; color: #343438; cursor: pointer; font-size: 18px; }
+    .instagram-tabs button.is-active { color: #d94378; }
+    .instagram-profile { min-height: 0; flex: 1; overflow-y: auto; padding: 13px 10px 12px; }
+    .instagram-profile-top { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .instagram-profile-avatar { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+    .instagram-profile-stats { display: flex; justify-content: space-around; text-align: center; }
+    .instagram-profile-stat strong { display: block; font-size: 12px; }
+    .instagram-profile-stat span { display: block; margin-top: 3px; color: #555; font-size: 9px; }
+    .instagram-profile-edit { width: 100%; height: 29px; margin-bottom: 10px; border: 0; border-radius: 5px; background: #ededf0; color: #222; font: inherit; font-size: 10px; font-weight: 600; }
+    .instagram-profile-name { margin: 0 0 4px; font-size: 11px; font-weight: 700; }
+    .instagram-profile-bio { margin: 0 0 13px; font-size: 10px; }
+    .instagram-profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -10px; }
+    .instagram-profile-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+    .calendar-app { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; background: #fff; color: #171717; touch-action: pan-y; }
+    .calendar-toolbar { display: flex; min-height: 91px; align-items: center; justify-content: space-between; gap: 8px; padding: 38px 13px 7px; color: #f04c45; }
+    .calendar-year { display: flex; min-width: 0; align-items: center; gap: 5px; }
+    .calendar-year-label { color: #f04c45; font-size: 18px; font-weight: 500; white-space: nowrap; }
+    .calendar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+    .calendar-action { display: grid; width: 26px; height: 30px; place-items: center; padding: 0; border: 0; background: transparent; color: #f04c45; cursor: pointer; font-size: 21px; line-height: 1; }
+    .calendar-action.back { width: 23px; font-size: 27px; }
+    .calendar-search { display: none; min-width: 0; flex: 1; height: 31px; padding: 0 9px; border: 1px solid #e4e4e4; border-radius: 8px; font: inherit; font-size: 12px; }
+    .calendar-search.is-open { display: block; }
+    .calendar-weekdays { display: grid; flex: 0 0 28px; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; border-bottom: 1px solid #dedede; color: #111; text-align: center; font-size: 10px; font-weight: 600; }
+    .calendar-weekdays span:first-child, .calendar-weekdays span:last-child { color: #898989; }
+    .calendar-scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .calendar-scroll::-webkit-scrollbar { display: none; }
+    .calendar-month { scroll-margin-top: 0; }
+    .calendar-month-title { height: 40px; padding: 11px 15px 7px; color: #f04c45; font-size: 18px; font-weight: 700; }
+    .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .calendar-day { position: relative; display: flex; min-width: 0; height: 44px; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 0; border-bottom: 1px solid #e2e2e2; background: white; color: #111; cursor: pointer; }
+    .calendar-day:nth-child(7n + 1), .calendar-day:nth-child(7n) { color: #909090; }
+    .calendar-day.is-empty { pointer-events: none; }
+    .calendar-day-number { display: grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center; border-radius: 50%; font-size: 14px; }
+    .calendar-day.is-selected .calendar-day-number { background: #f5443d; color: white; font-weight: 600; }
+    .calendar-event-dot { position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; transform: translateX(-50%); border-radius: 50%; background: #c7c7c9; }
+    .calendar-day.is-selected .calendar-event-dot { background: #fff; }
+    .calendar-mark { display: block; height: 10px; color: #f04c45; font-size: 8px; font-weight: 700; line-height: 10px; }
+    .calendar-day.is-selected .calendar-mark { color: #f04c45; }
+    .calendar-detail-layer { position: absolute; z-index: 5; inset: 0; display: flex; align-items: end; background: rgba(15,20,18,.2); }
+    .calendar-detail-layer[hidden] { display: none; }
+    .calendar-detail-sheet { width: 100%; padding: 17px 19px 24px; border-top: 1px solid #e5e5e5; border-radius: 16px 16px 0 0; background: #fff; box-shadow: 0 -8px 24px rgba(0,0,0,.12); }
+    .calendar-detail-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .calendar-detail-date { color: #858585; font-size: 11px; }
+    .calendar-detail-close { width: 28px; height: 28px; flex: 0 0 auto; border: 0; border-radius: 50%; background: #f0f0f0; color: #555; cursor: pointer; font-size: 19px; line-height: 1; }
+    .calendar-detail-mark { margin: 8px 0 3px; color: #f04c45; font-size: 18px; font-weight: 700; }
+    .calendar-detail-title { margin: 0; font-size: 18px; line-height: 1.4; }
+    .calendar-bottom { display: flex; min-height: 54px; flex: 0 0 54px; align-items: center; justify-content: space-between; padding: 0 16px; border-top: 1px solid #dedede; background: rgba(255,255,255,.96); color: #f04c45; }
+    .calendar-bottom button { padding: 5px 0; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 14px; }
+    .calendar-bottom-title { font-size: 16px !important; font-weight: 600; }
+    .calendar-app.is-compact .calendar-day { height: 40px; }
+    .calendar-app.is-compact .calendar-day-number { width: 25px; height: 25px; flex-basis: 25px; font-size: 13px; }
+
+    .message-inbox { margin: -20px; padding: 20px; }
+    .message-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px; }
+    .message-heading h2 { margin: 0; font-size: 27px; }
+    .compose-button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #dce8df; color: #2e654b; cursor: pointer; font-size: 22px; line-height: 1; }
+    .message-search { display: flex; height: 34px; align-items: center; gap: 8px; margin-bottom: 9px; padding: 0 11px; border-radius: 10px; background: #e8ebe6; color: #778079; font-size: 12px; }
+    .conversation-row { display: flex; width: 100%; align-items: center; gap: 11px; padding: 12px 0; border: 0; border-bottom: 1px solid #e3e7e1; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+    .conversation-avatar { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--avatar-color); color: #fff; font-size: 14px; font-weight: 700; }
+    .conversation-copy { min-width: 0; flex: 1; }
+    .conversation-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .conversation-name { overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .conversation-time { flex: 0 0 auto; color: #7d877f; font-size: 10px; }
+    .conversation-preview { overflow: hidden; color: #727c75; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .unread-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #4a9d6c; }
+    .message-thread { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 9px; overflow-y: auto; padding-bottom: 8px; }
+    .thread-date { margin: 14px 0 5px; color: #818a83; font-size: 10px; text-align: center; }
+    .message-row { display: flex; width: 100%; max-width: 100%; align-items: flex-end; gap: 6px; }
+    .message-row.sent { align-self: flex-end; flex-direction: row-reverse; }
+    .message-row.received { align-self: flex-start; }
+    .message-time { flex: 0 0 auto; color: #818a83; font-size: 9px; }
+    .message-bubble { width: fit-content; max-width: calc(100% - 34px); padding: 9px 12px; border-radius: 16px; font-size: 12px; line-height: 1.5; white-space: pre-line; overflow-wrap: break-word; word-break: normal; }
+    .message-bubble.received { align-self: flex-start; border-bottom-left-radius: 5px; background: #e7eae5; color: #26332b; }
+    .message-bubble.sent { align-self: flex-end; border-bottom-right-radius: 5px; background: #087eff; color: white; }
+    .message-compose { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: auto; padding-top: 15px; background: #f5f6f1; }
+    .message-compose input { min-width: 0; flex: 1; padding: 9px 12px; border: 1px solid #dfe5dd; border-radius: 18px; background: white; font: inherit; font-size: 12px; }
+    .message-compose button { width: 34px; border: 0; border-radius: 50%; background: #087eff; color: white; cursor: pointer; }
+
+    .toast {
+      position: absolute;
+      z-index: 8;
+      top: 7%;
+      left: 50%;
+      padding: 9px 14px;
+      transform: translate(-50%, -10px);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 20px;
+      background: rgba(24,35,29,.78);
+      color: white;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+
+    @keyframes shake {
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @media (max-height: 700px) {
+      main { padding: 12px 18px; }
+      .notification { top: 34%; }
+      .passcode-screen .passcode { bottom: 4%; }
+      .keypad { gap: 4px 11px; }
+      .key { width: 42px; height: 42px; }
+    }
+
+    @media (max-height: 640px) {
+      .lock-heading { top: 10%; }
+      .lock-time { font-size: 50px; }
+      .notification { top: 30%; padding: 8px 11px; }
+      .notification-title { margin-top: 4px; }
+      .notification-copy { line-height: 1.35; }
+      .passcode-screen .passcode { bottom: 4%; }
+      .passcode-label { margin-bottom: 6px; }
+      .passcode-dots { margin-bottom: 8px; }
+      .keypad { width: 200px; gap: 3px 8px; }
+      .key { width: 44px; height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="device" aria-label="스마트폰">
+      <div class="screen" data-state="lock">
+        <div class="wallpaper" aria-hidden="true"></div>
+        <div class="dynamic-island" aria-hidden="true"></div>
+        <div class="status-bar" aria-label="오후 11시 6분, 신호 양호, 배터리 충전됨">
+          <span class="status-time">11:06</span>
+          <span class="status-icons" aria-hidden="true"><span class="signal"><i></i><i></i><i></i><i></i></span><span>◉</span><span class="battery"></span></span>
+        </div>
+
+        <section class="lock-screen" aria-label="잠금 화면" aria-hidden="false">
+          <div class="lock-heading">
+            <div class="lock-date">12월 26일 토요일</div>
+            <div class="lock-time">11:06</div>
+          </div>
+          <article class="notification" aria-label="새 메시지 알림">
+            <div class="notification-top"><span>메시지</span><span>02:05</span></div>
+            <div class="notification-title">루다♡</div>
+            <div class="notification-copy">언니 좀 답장 해봐.</div>
+          </article>
+          <button class="utility-button left" data-utility="손전등" aria-label="손전등">◉</button>
+          <button class="utility-button right" data-utility="카메라" aria-label="카메라">⌁</button>
+        </section>
+
+        <section class="passcode-screen" aria-label="암호 입력 화면" aria-hidden="true">
+          <div class="passcode">
+            <div class="passcode-label" id="passcode-label">암호를 입력하세요</div>
+            <div class="passcode-dots" id="passcode-dots" aria-label="암호 네 자리">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="keypad" aria-label="숫자 키패드">
+              <button class="key" data-digit="1" aria-label="1"><span class="key-number">1</span></button>
+              <button class="key" data-digit="2" aria-label="2"><span class="key-number">2</span><span class="key-letters">ABC</span></button>
+              <button class="key" data-digit="3" aria-label="3"><span class="key-number">3</span><span class="key-letters">DEF</span></button>
+              <button class="key" data-digit="4" aria-label="4"><span class="key-number">4</span><span class="key-letters">GHI</span></button>
+              <button class="key" data-digit="5" aria-label="5"><span class="key-number">5</span><span class="key-letters">JKL</span></button>
+              <button class="key" data-digit="6" aria-label="6"><span class="key-number">6</span><span class="key-letters">MNO</span></button>
+              <button class="key" data-digit="7" aria-label="7"><span class="key-number">7</span><span class="key-letters">PQRS</span></button>
+              <button class="key" data-digit="8" aria-label="8"><span class="key-number">8</span><span class="key-letters">TUV</span></button>
+              <button class="key" data-digit="9" aria-label="9"><span class="key-number">9</span><span class="key-letters">WXYZ</span></button>
+              <button class="key key-action" data-action="clear" aria-label="입력 지우기">취소</button>
+              <button class="key" data-digit="0" aria-label="0"><span class="key-number">0</span></button>
+              <button class="key key-action" data-action="delete" aria-label="마지막 숫자 지우기">삭제</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="home-screen" aria-label="홈 화면" aria-hidden="true">
+          <div class="home-date">토요일, 12월 26일</div>
+          <div class="widget dday-widget" aria-label="L 하트, 디데이 플러스 3975">
+            <div class="dday-owner"><span class="dday-heart" aria-hidden="true">♥</span><span>L♥</span></div>
+            <div class="dday-count"><strong class="dday-number">+3975</strong></div>
+          </div>
+          <div class="app-grid" id="app-grid"></div>
+        </section>
+
+        <section class="app-view" id="app-view" aria-label="앱 화면" aria-hidden="true">
+          <header class="app-bar">
+            <button class="app-back" id="app-back" aria-label="홈 화면으로">‹</button>
+            <div class="app-title" id="app-title"></div>
+            <span style="width:34px" aria-hidden="true"></span>
+          </header>
+          <div class="app-content" id="app-content"></div>
+        </section>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <button class="home-indicator" id="home-indicator" type="button" aria-label="쓸어올려 암호 화면 표시"></button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const apps = [
+      { name: "메시지", eyebrow: "받은 메시지", heading: "대화가 이어지는 곳", cards: [] },
+      { name: "캘린더", eyebrow: "12월 26일 토요일", heading: "오늘은 여유로운 날", cards: [["오후 2:30", "치과 정기 검진"], ["오후 7:00", "민지와 저녁 약속"]] },
+      { name: "사진", eyebrow: "최근 항목", heading: "모든 사진", cards: [] },
+      { name: "카메라", eyebrow: "카메라", heading: "순간을 남겨보세요", cards: [["사진", "탭하여 사진 촬영"], ["비디오", "길게 눌러 동영상 촬영"]] },
+      { name: "날씨", eyebrow: "오늘의 날씨", heading: "맑고 선선한 하루", cards: [["서울", "18° · 산책하기 좋은 날씨"], ["이번 주", "주말까지 맑음"]] },
+      { name: "시계", eyebrow: "알람", heading: "내일을 준비하는 시간", cards: [["오전 7:30", "평일 기상 알람"], ["세계 시각", "서울 · 도쿄 · 런던"]] },
+      { name: "메모", eyebrow: "최근 메모", heading: "잊기 전에 적어두기", cards: [] },
+      { name: "주식", eyebrow: "관심 종목", heading: "오늘의 시장", cards: [["관심 종목", "등록한 종목 4개"], ["시장 요약", "마감 정보 확인하기"]] },
+      { name: "건강", eyebrow: "오늘의 기록", heading: "나를 돌보는 하루", cards: [["걸음", "오늘 6,248보"], ["수면", "어젯밤 7시간 42분"]] },
+      { name: "도서", eyebrow: "읽고 있는 책", heading: "책장을 펼쳐볼까요", cards: [["최근 읽은 책", "마지막 페이지부터 이어 읽기"], ["보관함", "저장한 책 8권"]] },
+      { name: "설정", eyebrow: "내 기기", heading: "차분하게 정리된 설정", cards: [["연결", "Wi-Fi · 블루투스 · 셀룰러"], ["디스플레이", "밝기 · 배경화면 · 글자 크기"]] },
+      { name: "전화", eyebrow: "최근 통화", heading: "연결된 하루", cards: [["엄마 · 모바일", "오늘 오전 8:16 · 통화 4분"], ["민지", "어제 오후 9:32 · 부재중 전화"]] },
+      { name: "메일", eyebrow: "받은 편지함", heading: "새로운 소식", cards: [["회사", "다음 주 일정 확인 부탁드립니다"], ["뉴스레터", "이번 주 읽을거리 모음"]] },
+      { name: "음악", eyebrow: "지금 듣는 중", heading: "천천히 걷는 오후", cards: [["좋아요 표시한 곡", "새소년, 검정치마, wave to earth"], ["나만의 플레이리스트", "퇴근길 · 24곡"]] },
+      { name: "Safari", eyebrow: "즐겨찾기", heading: "다시 찾고 싶은 페이지", cards: [["즐겨찾기", "자주 방문하는 웹사이트"], ["읽기 목록", "나중에 읽을 페이지"]] },
+      { name: "Instagram", eyebrow: "피드", heading: "Instagram", cards: [] }
+    ];
+
+    const iconCrops = [
+      [24, 24, 168, 168], [224, 24, 168, 168], [425, 24, 168, 168], [626, 24, 168, 168], [827, 24, 168, 168], [1029, 24, 168, 168],
+      [425, 283, 168, 168], [626, 283, 168, 168], [827, 283, 168, 168], [626, 543, 168, 168],
+      [24, 801, 168, 168], [224, 801, 168, 168], [425, 801, 168, 168], [626, 801, 168, 168], [827, 801, 168, 168], [1029, 801, 168, 168]
+    ];
+
+    const iconCropByApp = {
+      "메시지": 0, "캘린더": 1, "사진": 2, "카메라": 3, "날씨": 4, "시계": 5,
+      "메모": 6, "주식": 8, "건강": 9, "도서": 10, "설정": 11, "전화": 12,
+      "메일": 13, "음악": 14, "Safari": 15
+    };
+
+    const cameraGifDuration = 9300;
+    const notes = [
+      { title: "양말이", body: "", date: "2020년 5월 1일" },
+      { title: "H", body: "1994년 12월 26일\n고양이와 강아지를 키움\ninfp같다.", date: "2026년 7월 28일" },
+      { title: "언니", body: "언니내가 어떻게 하면 좋아해줄거야? 나 진짜 답답해 죽을것같아.", date: "2026년 12월 20일" }
+    ];
+    const phoneContacts = [
+      { name: "엄마", number: "010-1111-0001", color: "#d7a375", detail: "모바일" },
+      { name: "루다♡", number: "010-2222-1212", color: "#d9877c", detail: "모바일" },
+      { name: "추소정", number: "010-3333-0505", color: "#8c9fd0", detail: "모바일" },
+      { name: "손주연", number: "010-4444-0001", color: "#7d9d8a", detail: "모바일" },
+      { name: "H", number: "010-1226-0819", color: "#ac7f98", detail: "모바일" }
+    ];
+    const phoneContactDisplayNumber = contact => contact.name === "H" ? contact.number : "010-XXXX-XXXX";
+    const phoneOlderCalls = [
+      { name: "엄마", date: "2026년 12월 24일", time: "19:12", kind: "수신" },
+      { name: "루다♡", date: "2026년 12월 24일", time: "21:45", kind: "발신" },
+      { name: "추소정", date: "2026년 12월 25일", time: "10:28", kind: "수신" },
+      { name: "엄마", date: "2026년 12월 25일", time: "11:06", kind: "수신" },
+      { name: "루다♡", date: "2026년 12월 25일", time: "17:20", kind: "발신" },
+      { name: "추소정", date: "2026년 12월 25일", time: "20:10", kind: "발신" },
+      { name: "엄마", date: "2026년 12월 25일", time: "21:12", kind: "수신" },
+      { name: "손주연", date: "2026년 12월 25일", time: "21:48", kind: "부재중" }
+    ];
+    const phoneMissedCallOrder = ["루다♡", "추소정", "루다♡", "루다♡", "추소정", "루다♡", "루다♡", "추소정", "루다♡", "루다♡", "추소정", "루다♡", "루다♡", "추소정", "루다♡", "루다♡", "루다♡"];
+    const phoneRecentCalls = [
+      ...[...phoneMissedCallOrder].reverse().map((name, index) => {
+        const minuteOfDay = 21 * 60 + 51 + phoneMissedCallOrder.length - index - 1;
+        return {
+          name,
+          date: "2026년 12월 25일",
+          time: `${String(Math.floor(minuteOfDay / 60)).padStart(2, "0")}:${String(minuteOfDay % 60).padStart(2, "0")}`,
+          kind: "부재중"
+        };
+      }),
+      ...[...phoneOlderCalls].reverse()
+    ];
+    let phoneTab = "recent";
+    let phoneNumber = "";
+    let phoneSelectedContact = "";
+    let phoneSearchQuery = "";
+    let phoneCallTimer = null;
+    let phoneRingInterval = null;
+    let phoneRingAudio = null;
+    let phoneCallGeneration = 0;
+    let phoneCallActive = false;
+    let phoneHMessageDelayTimer = null;
+    let phoneHMessagePending = false;
+    let phoneHMessageDelivered = false;
+    let phoneIncomingMessage = null;
+    let phoneIncomingMessageTimer = null;
+    const inactiveApps = new Set(["주식", "시계", "날씨", "건강", "도서", "설정", "메일"]);
+    const galleryPhotos = Array.from({ length: 13 }, (_, index) => ({
+      src: `./gallery/${String(index + 1).padStart(2, "0")}.jpg`,
+      alt: `갤러리 사진 ${index + 1}`
+    }));
+    const hiddenGalleryPhotos = Array.from({ length: 5 }, (_, index) => ({
+      src: `./gallery/hidden/${String(index + 1).padStart(2, "0")}.jpg`,
+      alt: `숨겨진 사진 ${index + 1}`
+    }));
+    const musicSlots = [
+      { title: "NO GIRL", artist: "SEOLA · WJSN", art: "./assets/music/no-girl.jpg", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/71/f3/25/71f32527-55fe-55cf-db39-cd0d1144591b/mzaf_7319934965214719733.plus.aac.p.m4a" },
+      { title: "Fly Away", artist: "권진아", art: "./assets/music/fly-away.jpg", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/29/d0/1c/29d01c94-8a84-3893-52fe-df38bafd68b3/mzaf_12118356220165115358.plus.aac.p.m4a" },
+      { title: "La La Love", artist: "WJSN", art: "./assets/music/la-la-love.jpg", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ec/82/6c/ec826c0c-02ca-79d4-ede7-b4640bf5d626/mzaf_18259224120706727461.plus.aac.p.m4a" },
+      { title: "Dream", artist: "Suzy, Baekhyun", art: "./assets/music/dream.jpg", url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/27/fc/35/27fc3551-a287-6725-971d-1328eff0ee14/mzaf_868556772611684902.plus.aac.p.m4a" }
+    ];
+    const musicAudio = new Audio();
+    let activeMusicSlot = 0;
+    let musicShuffle = false;
+
+    const conversations = [
+      { name: "루다♡", avatar: "루", color: "#d9877c", time: "02:05", preview: "언니 좀 답장 해봐.", unread: true, messages: [
+        { date: "2026년 12월 24일", sender: "루다", time: "9:34", text: "언니 어디야?" },
+        { date: "2026년 12월 24일", sender: "루다", time: "9:34", text: "나 도착" },
+        { date: "2026년 12월 24일", sender: "나", time: "9:35", text: "나도" },
+        { date: "2026년 12월 24일", sender: "나", time: "20:02", text: "잘 들어갔어?" },
+        { date: "2026년 12월 25일", sender: "나", time: "00:03", text: "루다야 메리 크리스마스" },
+        { date: "2026년 12월 25일", sender: "루다", time: "08:14", text: "헐 뭐야?ㅋㅋ" },
+        { date: "2026년 12월 25일", sender: "루다", time: "08:14", text: "나 집에 오자마자 잤네" },
+        { date: "2026년 12월 25일", sender: "루다", time: "08:14", text: "언니도 메리크리스마스" },
+        { date: "2026년 12월 25일", sender: "루다", time: "08:15", text: "언니 오늘 가족보러가지..ㅠ 내일 보자" },
+        { date: "2026년 12월 25일", sender: "나", time: "08:24", text: "응 오늘안에 다시 서울 안 와" },
+        { date: "2026년 12월 25일", sender: "나", time: "08:25", text: "내일 보자 사랑해" },
+        { date: "2026년 12월 25일", sender: "루다", time: "08:26", text: "나도 사랑해" },
+        { date: "2026년 12월 25일", sender: "루다", time: "21:54", text: "언니" },
+        { date: "2026년 12월 25일", sender: "루다", time: "21:54", text: "언니 어디예요" },
+        { date: "2026년 12월 25일", sender: "루다", time: "21:54", text: "가족 보러 간다면서" },
+        { date: "2026년 12월 25일", sender: "루다", time: "22:02", text: "손주연이랑 바람 피지 말랬더니" },
+        { date: "2026년 12월 25일", sender: "루다", time: "22:02", text: "손주연 말고 다른사람이랑 피네" },
+        { date: "2026년 12월 25일", sender: "루다", time: "22:02", text: "이젠 바람 안 핀다며" },
+        { date: "2026년 12월 26일", sender: "루다", time: "02:05", text: "언니 좀 답장 해봐." }
+      ] },
+      { name: "추소정", avatar: "추", color: "#8c9fd0", time: "07:14", preview: "니 엿됐다 이거", messages: [
+        { date: "2026년 12월 24일", sender: "추소정", time: "01:15", text: "님" },
+        { date: "2026년 12월 24일", sender: "추소정", time: "01:15", text: "님" },
+        { date: "2026년 12월 24일", sender: "추소정", time: "01:15", text: "ㄴ" },
+        { date: "2026년 12월 24일", sender: "나", time: "01:18", text: "왜" },
+        { date: "2026년 12월 24일", sender: "추소정", time: "01:20", text: "28일에 같이 밥먹자" },
+        { date: "2026년 12월 24일", sender: "추소정", time: "01:20", text: "졸라 유명 맛집 찾음" },
+        { date: "2026년 12월 24일", sender: "나", time: "01:21", text: "ㄴ 바쁨" },
+        { date: "2026년 12월 24일", sender: "추소정", time: "01:21", text: "ㅗ" },
+        { date: "2026년 12월 25일", sender: "추소정", time: "21:50", text: "미쳤냐?" },
+        { date: "2026년 12월 25일", sender: "추소정", time: "21:54", text: "야 김지연" },
+        { date: "2026년 12월 26일", sender: "추소정", time: "07:14", text: "니 엿됐다 이거" }
+      ] },
+      { name: "엄마", avatar: "엄", color: "#d9a66e", time: "11:06", preview: "내일 아침 7시쯤에 갈겡", messages: [
+        { date: "2026년 12월 23일", sender: "엄마", time: "11:05", text: "반찬 가지러 와~" },
+        { date: "2026년 12월 23일", sender: "나", time: "11:06", text: "내일 아침 7시쯤에 갈겡" }
+      ] },
+      { name: "주연", avatar: "주", color: "#7d9d8a", time: "21:55", preview: "여친 한테 차이시겠네", messages: [
+        { date: "2026년 12월 23일", sender: "주연", time: "09:11", text: "어디세요?" },
+        { date: "2026년 12월 23일", sender: "나", time: "09:11", text: "이미 도착 했는데요?" },
+        { date: "2026년 12월 23일", sender: "주연", time: "09:15", text: "아 죄송해요 반대편에 있었어요" },
+        { date: "2026년 12월 23일", sender: "주연", time: "09:15", text: "횡단보도 쪽에 저 보이세요?" },
+        { date: "2026년 12월 23일", sender: "나", time: "09:16", text: "키 크고 예쁜 사람 보이네요" },
+        { date: "2026년 12월 23일", sender: "주연", time: "09:16", text: "금방 갈게요" },
+        { date: "2026년 12월 25일", sender: "주연", time: "21:55", text: "인스타 스토리 잘못 올리신 것 같아요." },
+        { date: "2026년 12월 25일", sender: "주연", time: "21:55", text: "여친 한테 차이시겠네" }
+      ] },
+      { name: "롯데택배", avatar: "롯", color: "#b36d45", time: "01:25", preview: "상품을 가지고 출발합니다.", messages: [
+        { date: "2026년 12월 22일", sender: "롯데택배", time: "01:25", text: "딩동♬ 김지연 고객님!\n\n진심을 다하는 롯데택배 입니다.\n\n김지연님께서 기다리시던 상품을 가지고 출발합니다.\n\n■ 보내는 분(곳) : H\n\n■ 상품명 : (없음)\n\n■ 운송장 번호: 1226-0206-0527\n\n■ 배송지: 우주시 소녀구 스타길 2-25" }
+      ] },
+      { name: "아빠", avatar: "아", color: "#6687a8", time: "11:00", preview: "엄마 전화 받아라", messages: [
+        { date: "2026년 12월 23일", sender: "아빠", time: "11:00", text: "엄마 전화 받아라" }
+      ] },
+      { name: "H", avatar: "H", color: "#ac7f98", time: "02:52", preview: "보고싶은데", messages: [
+        { date: "2026년 12월 22일", sender: "나", time: "02:52", text: "보고싶은데" }
+      ] },
+      { name: "010-1234-5678", avatar: "☎", color: "#7e8992", time: "16:25", preview: "안녕하세요 김지연 고객님🌻 행복 보험입니다~", messages: [
+        { date: "2026년 12월 23일", sender: "010-1234-5678", time: "16:25", text: "안녕하세요 김지연 고객님🌻 행복 보험입니다~\n다름이 아니라 고객님 지금 저희 행복보험은\n국민 5분의 1이 선택한 아주 좋은 보험사인데 고객님 또 가입 안하시면은\n이 혜택 못 받으시니까 ^^ 만약 지금 다른 보험 가입하고 계시면 \n양다리 걸치는 것 처럼 ㅎㅎ일단 상담 한번 받아보세요~\n그치만 고객님 세다리는 안됩니다~^^" }
+      ] },
+    ];
+
+    const unreadCutoff = Date.UTC(2026, 11, 25, 21, 50);
+    conversations.forEach(conversation => {
+      conversation.messages.forEach(message => {
+        const dateParts = message.date.match(/(\d{4})년 (\d{1,2})월 (\d{1,2})일/);
+        const timeParts = message.time.match(/(\d{1,2}):(\d{2})/);
+        if (!dateParts || !timeParts) return;
+        const [, year, month, day] = dateParts.map(Number);
+        const [, hour, minute] = timeParts.map(Number);
+        const messageTime = Date.UTC(year, month - 1, day, hour, minute);
+        message.unread = message.sender !== "나" && messageTime > unreadCutoff;
+      });
+      conversation.unread = conversation.messages.some(message => message.unread);
+    });
+
+    const lockScreen = document.querySelector(".lock-screen");
+    const passcodeScreen = document.querySelector(".passcode-screen");
+    const homeScreen = document.querySelector(".home-screen");
+    const dots = [...document.querySelectorAll("#passcode-dots span")];
+    const label = document.querySelector("#passcode-label");
+    const toast = document.querySelector("#toast");
+    const appView = document.querySelector("#app-view");
+    const statusBar = document.querySelector(".status-bar");
+    const phoneScreen = document.querySelector(".screen");
+    const homeIndicator = document.querySelector("#home-indicator");
+    const iconPhoto = new Image();
+    const recurringCalendarMarks = {
+      "12-26": "♥",
+      "02-06": "L",
+      "05-27": "S"
+    };
+    const datedCalendarEvents = {
+      "2026-12-23": { mark: "•", title: "주연 영화관 데이트" },
+      "2026-12-24": { mark: "•", title: "루다 카페 데이트" },
+      "2026-12-25": { mark: "♥", title: "♥ 집 데이트" }
+    };
+    let calendarSelectedDate = new Date(2026, 11, 26);
+    let calendarFocusDate = new Date(2026, 11, 1);
+    let calendarStartYear = 2025;
+    let calendarEndYear = 2027;
+    let calendarSwipeStart = null;
+    let passcode = "";
+    let toastTimer;
+    let screenState = "lock";
+    let swipeStartY = null;
+    let swipeHandled = false;
+    let cameraPlaybackTimer = null;
+    let cameraPlaybackGeneration = 0;
+
+    function stopCameraPlayback() {
+      cameraPlaybackGeneration += 1;
+      clearTimeout(cameraPlaybackTimer);
+      cameraPlaybackTimer = null;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 1500);
+    }
+
+    function renderApps() {
+      const createButton = (app, index) => {
+        const button = document.createElement("button");
+        button.className = "app-button";
+        button.type = "button";
+        button.setAttribute("aria-label", `${app.name} 앱 열기`);
+        const icon = document.createElement("span");
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        const crop = iconCrops[iconCropByApp[app.name]];
+        canvas.width = 144;
+        canvas.height = 144;
+        icon.className = "app-icon";
+        canvas.className = "app-icon-image";
+        if (app.name === "Instagram") {
+          const gradient = context.createLinearGradient(12, 132, 132, 12);
+          gradient.addColorStop(0, "#ffbd55");
+          gradient.addColorStop(.48, "#f04472");
+          gradient.addColorStop(1, "#8d43bc");
+          context.fillStyle = gradient;
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.strokeStyle = "#fff";
+          context.lineWidth = 9;
+          context.lineJoin = "round";
+          context.beginPath();
+          context.roundRect(27, 27, 90, 90, 24);
+          context.stroke();
+          context.beginPath();
+          context.arc(72, 72, 22, 0, Math.PI * 2);
+          context.stroke();
+          context.beginPath();
+          context.arc(100, 44, 5, 0, Math.PI * 2);
+          context.fillStyle = "#fff";
+          context.fill();
+        } else if (app.name === "캘린더") {
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.fillStyle = "#d42424";
+          context.font = "600 18px Arial, sans-serif";
+          context.textAlign = "center";
+          context.fillText("Saturday", 72, 39);
+          context.fillStyle = "#242424";
+          context.font = "600 57px Arial, sans-serif";
+          context.fillText("26", 72, 105);
+        } else {
+          const [sourceX, sourceY, sourceWidth, sourceHeight] = crop;
+          context.drawImage(iconPhoto, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
+        }
+        icon.append(canvas);
+        button.append(icon, Object.assign(document.createElement("span"), { textContent: app.name }));
+        if (inactiveApps.has(app.name)) {
+          button.disabled = true;
+          button.setAttribute("aria-label", `${app.name}, 사용할 수 없음`);
+        } else {
+          button.addEventListener("click", () => openApp(app));
+        }
+        return button;
+      };
+
+      document.querySelector("#app-grid").replaceChildren(...apps.map(createButton));
+    }
+
+    function setScreen(state) {
+      screenState = state;
+      phoneScreen.dataset.state = state;
+      lockScreen.classList.toggle("is-hidden", state !== "lock");
+      passcodeScreen.classList.toggle("is-active", state === "passcode");
+      homeScreen.classList.toggle("is-active", state === "home");
+      lockScreen.setAttribute("aria-hidden", String(state !== "lock"));
+      passcodeScreen.setAttribute("aria-hidden", String(state !== "passcode"));
+      homeScreen.setAttribute("aria-hidden", String(state !== "home"));
+      homeIndicator.setAttribute("aria-label", state === "lock" ? "쓸어올려 암호 화면 표시" : "아래로 쓸어 잠금 화면으로 돌아가기");
+    }
+
+    function showPasscode() {
+      passcode = "";
+      updateDots();
+      label.textContent = "암호를 입력하세요";
+      setScreen("passcode");
+    }
+
+    function showLockScreen() {
+      passcode = "";
+      updateDots();
+      setScreen("lock");
+    }
+
+    function unlock() {
+      passcode = "";
+      updateDots();
+      setScreen("home");
+    }
+
+    function updateDots() {
+      dots.forEach((dot, index) => dot.classList.toggle("filled", index < passcode.length));
+    }
+
+    function enterDigit(digit) {
+      if (passcode.length >= 4) return;
+      passcode += digit;
+      updateDots();
+      if (passcode.length === 4) {
+        if (passcode === "0225") {
+          setTimeout(unlock, 140);
+        } else {
+          setTimeout(() => {
+            passcode = "";
+            updateDots();
+            label.textContent = "암호가 올바르지 않습니다";
+            setTimeout(() => { label.textContent = "암호를 입력하세요"; }, 900);
+          }, 180);
+        }
+      }
+    }
+
+    function renderMessageInbox() {
+      const content = document.querySelector("#app-content");
+      document.querySelector("#app-title").textContent = "메시지";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      appView.dataset.messageView = "inbox";
+      content.innerHTML = `<section class="message-inbox"><div class="message-heading"><h2>메시지</h2><button class="compose-button" type="button" aria-label="새 메시지">＋</button></div><label class="message-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="검색" aria-label="대화 검색"></label><div class="conversation-list">${conversations.map((conversation, index) => `<button class="conversation-row" type="button" data-conversation="${index}"><span class="conversation-avatar" style="--avatar-color:${conversation.color}">${conversation.avatar}</span><span class="conversation-copy"><span class="conversation-topline"><span class="conversation-name">${conversation.name}</span><span class="conversation-time">${conversation.time}</span></span><span class="conversation-preview">${conversation.preview}</span></span>${conversation.unread ? '<span class="unread-dot" aria-label="읽지 않은 메시지"></span>' : ''}</button>`).join("")}</div></section>`;
+      content.querySelectorAll("[data-conversation]").forEach(button => {
+        button.addEventListener("click", () => renderMessageThread(conversations[Number(button.dataset.conversation)]));
+      });
+      content.querySelector(".compose-button").addEventListener("click", () => {
+        const conversation = { name: "새 메시지", avatar: "+", color: "#8c9fd0", time: "지금", preview: "새 대화", messages: [] };
+        conversations.unshift(conversation);
+        renderMessageThread(conversation);
+        content.querySelector(".message-compose input").focus();
+      });
+      content.querySelector(".message-search input").addEventListener("input", event => {
+        const query = event.target.value.trim().toLocaleLowerCase("ko");
+        content.querySelectorAll(".conversation-row").forEach(row => {
+          row.hidden = !row.textContent.toLocaleLowerCase("ko").includes(query);
+        });
+      });
+    }
+
+    function renderMessageThread(conversation) {
+      const content = document.querySelector("#app-content");
+      document.querySelector("#app-title").textContent = conversation.name;
+      appView.dataset.messageView = "thread";
+      conversation.unread = false;
+      let previousDate = "";
+      const messageMarkup = conversation.messages.map(message => {
+        const dateDivider = message.date === previousDate ? "" : `<div class="thread-date">${escapeHTML(message.date)}</div>`;
+        previousDate = message.date;
+        const direction = message.sender === "나" ? "sent" : "received";
+        return `${dateDivider}<div class="message-row ${direction}"><div class="message-bubble ${direction}">${escapeHTML(message.text)}</div><span class="message-time">${escapeHTML(message.time)}</span></div>`;
+      }).join("");
+      content.innerHTML = `<section class="message-thread" aria-label="${escapeHTML(conversation.name)}와의 대화">${messageMarkup}<form class="message-compose"><input type="text" aria-label="메시지 입력" placeholder="iMessage"><button type="submit" aria-label="보내기">↑</button></form></section>`;
+      document.querySelector("#app-back").setAttribute("aria-label", "메시지 목록으로");
+      const thread = content.querySelector(".message-thread");
+      const form = content.querySelector(".message-compose");
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const input = form.querySelector("input");
+        const text = input.value.trim();
+        if (!text) return;
+        const lastMessage = conversation.messages.at(-1);
+        const positiveReply = conversation.name === "H"
+          && lastMessage?.sender === "H"
+          && lastMessage.text === "우리 사귈래?"
+          && !conversation.nextDayReplySent
+          && !conversation.nextDayReplyPending
+          && /^(응|웅|ㅇㅇ|그래|좋아|좋아요|좋지|나도|콜|물론|당연하지|사귈래|사귀자|yes|yep)(?:[.!?~ㅋㅎ♡♥]*)$/i.test(text.replace(/\s/g, ""));
+        conversation.messages.push({ date: "2026년 12월 26일", sender: "나", time: "23:06", text });
+        if (positiveReply) {
+          conversation.nextDayReplyPending = true;
+          conversation.preview = text;
+          setTimeout(() => {
+            conversation.nextDayReplyPending = false;
+            conversation.nextDayReplySent = true;
+            conversation.messages.push({ date: "2026년 12월 26일", sender: "H", time: "23:06", text: "내일 봐" });
+            conversation.time = "지금";
+            conversation.preview = "내일 봐";
+            if (!appView.classList.contains("is-open") || !appView.classList.contains("is-messages")) return;
+            if (appView.dataset.messageView === "thread" && document.querySelector("#app-title").textContent === conversation.name) {
+              renderMessageThread(conversation);
+              const updatedThread = document.querySelector(".message-thread");
+              updatedThread.scrollTop = updatedThread.scrollHeight;
+              document.querySelector(".message-compose input").focus();
+            } else if (appView.dataset.messageView === "inbox") {
+              renderMessageInbox();
+            }
+          }, 2000);
+        } else {
+          conversation.preview = text;
+        }
+        conversation.time = "지금";
+        renderMessageThread(conversation);
+        const updatedThread = content.querySelector(".message-thread");
+        updatedThread.scrollTop = updatedThread.scrollHeight;
+        content.querySelector(".message-compose input").focus();
+      });
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    function escapeHTML(value) {
+      return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
+    }
+
+    function calendarDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    function renderCalendarMonth(year, month) {
+      const monthId = `${year}-${String(month + 1).padStart(2, "0")}`;
+      const firstWeekday = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const cells = Array.from({ length: 42 }, (_, index) => {
+        const day = index - firstWeekday + 1;
+        if (day < 1 || day > daysInMonth) return '<span class="calendar-day is-empty" aria-hidden="true"></span>';
+        const dateKey = calendarDateKey(year, month, day);
+        const selected = year === calendarSelectedDate.getFullYear() && month === calendarSelectedDate.getMonth() && day === calendarSelectedDate.getDate();
+        const event = datedCalendarEvents[dateKey];
+        const recurringMark = recurringCalendarMarks[`${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`];
+        const mark = event?.mark || recurringMark || "";
+        const marker = mark ? `<span class="calendar-mark" aria-hidden="true">${mark}</span>` : "";
+        const detailTitle = event?.title || recurringMark || "";
+        return `<button class="calendar-day${selected ? " is-selected" : ""}" type="button" data-calendar-date="${dateKey}" data-calendar-mark="${escapeHTML(mark)}" data-calendar-detail="${escapeHTML(detailTitle)}" aria-label="${year}년 ${month + 1}월 ${day}일${detailTitle ? `, ${escapeHTML(detailTitle)}` : ""}" aria-pressed="${selected}"><span class="calendar-day-number">${day}</span>${marker}</button>`;
+      }).join("");
+      return `<section class="calendar-month" data-month="${monthId}" data-year="${year}" data-month-index="${month}"><h2 class="calendar-month-title">${month + 1}월</h2><div class="calendar-days">${cells}</div></section>`;
+    }
+
+    function calendarYearMarkup(year) {
+      return Array.from({ length: 12 }, (_, month) => renderCalendarMonth(year, month)).join("");
+    }
+
+    function updateCalendarHeader() {
+      const scroller = document.querySelector(".calendar-scroll");
+      if (!scroller) return;
+      const months = [...scroller.querySelectorAll(".calendar-month")];
+      const scrollerTop = scroller.getBoundingClientRect().top + 40;
+      const visibleMonth = months.find(month => month.getBoundingClientRect().bottom > scrollerTop) || months.at(-1);
+      if (!visibleMonth) return;
+      const year = Number(visibleMonth.dataset.year);
+      const month = Number(visibleMonth.dataset.monthIndex);
+      calendarFocusDate = new Date(year, month, 1);
+      document.querySelector("#calendar-year").textContent = `${year}년`;
+      document.querySelector("#calendar-month-label").textContent = `${month + 1}월`;
+    }
+
+    function appendCalendarYear(year, prepend = false) {
+      const scroller = document.querySelector(".calendar-scroll");
+      if (!scroller) return;
+      const fragment = document.createDocumentFragment();
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = calendarYearMarkup(year);
+      while (wrapper.firstElementChild) fragment.append(wrapper.firstElementChild);
+      if (prepend) {
+        const oldHeight = scroller.scrollHeight;
+        scroller.prepend(fragment);
+        scroller.scrollTop += scroller.scrollHeight - oldHeight;
+      } else {
+        scroller.append(fragment);
+      }
+    }
+
+    function ensureCalendarYear(year) {
+      while (year < calendarStartYear) {
+        calendarStartYear -= 1;
+        appendCalendarYear(calendarStartYear, true);
+      }
+      while (year > calendarEndYear) {
+        calendarEndYear += 1;
+        appendCalendarYear(calendarEndYear);
+      }
+    }
+
+    function scrollCalendarToDate(date, behavior = "smooth") {
+      ensureCalendarYear(date.getFullYear());
+      const monthId = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const target = document.querySelector(`[data-month="${monthId}"]`);
+      const scroller = document.querySelector(".calendar-scroll");
+      if (!target || !scroller) return;
+      scroller.scrollTo({ top: target.offsetTop - scroller.offsetTop, behavior });
+      calendarFocusDate = new Date(date.getFullYear(), date.getMonth(), 1);
+      updateCalendarHeader();
+    }
+
+    function shiftCalendarMonth(amount) {
+      calendarFocusDate = new Date(calendarFocusDate.getFullYear(), calendarFocusDate.getMonth() + amount, 1);
+      scrollCalendarToDate(calendarFocusDate);
+    }
+
+    function showCalendarDetails(dateKey, mark, title) {
+      const [year, month, day] = dateKey.split("-").map(Number);
+      const dateLabel = `${year}년 ${month}월 ${day}일`;
+      const layer = document.querySelector(".calendar-detail-layer");
+      layer.querySelector(".calendar-detail-date").textContent = dateLabel;
+      layer.querySelector(".calendar-detail-mark").textContent = mark;
+      layer.querySelector(".calendar-detail-title").textContent = title;
+      layer.hidden = false;
+    }
+
+    function hideCalendarDetails() {
+      const layer = document.querySelector(".calendar-detail-layer");
+      if (layer) layer.hidden = true;
+    }
+
+    function renderPhotos() {
+      appView.classList.remove("is-messages", "is-calendar");
+      appView.classList.add("is-photos");
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "사진";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      document.querySelector("#app-content").innerHTML = `<section class="photos-scroll"><header class="photos-section-heading"><h2>최근 항목</h2><span>13장의 사진</span></header><div class="photos-grid"></div></section><nav class="photos-tabbar" aria-label="사진 앱 메뉴"><button class="photos-tab is-active" type="button" data-photo-library><span aria-hidden="true">▦</span><span>보관함</span></button><button class="photos-tab" type="button" data-hidden-tab><span aria-hidden="true">▣</span><span>숨겨짐</span></button><button class="photos-tab" type="button"><span aria-hidden="true">▤</span><span>앨범</span></button><button class="photos-tab" type="button"><span aria-hidden="true">⌕</span><span>검색</span></button></nav><section class="hidden-album-access" hidden aria-label="숨겨진 사진 잠금 해제"><button class="hidden-access-cancel" type="button">취소</button><h2 class="hidden-access-title">숨겨짐</h2><p class="hidden-access-hint">암호를 입력하여 앨범 보기</p><div class="hidden-access-dots" aria-label="암호 네 자리"><span></span><span></span><span></span><span></span></div><div class="hidden-access-keypad" aria-label="암호 키패드"><button class="hidden-access-key" data-hidden-digit="1" type="button">1</button><button class="hidden-access-key" data-hidden-digit="2" type="button">2</button><button class="hidden-access-key" data-hidden-digit="3" type="button">3</button><button class="hidden-access-key" data-hidden-digit="4" type="button">4</button><button class="hidden-access-key" data-hidden-digit="5" type="button">5</button><button class="hidden-access-key" data-hidden-digit="6" type="button">6</button><button class="hidden-access-key" data-hidden-digit="7" type="button">7</button><button class="hidden-access-key" data-hidden-digit="8" type="button">8</button><button class="hidden-access-key" data-hidden-digit="9" type="button">9</button><button class="hidden-access-key action" data-hidden-action="clear" type="button">취소</button><button class="hidden-access-key" data-hidden-digit="0" type="button">0</button><button class="hidden-access-key action" data-hidden-action="delete" type="button">삭제</button></div></section><section class="photo-viewer" hidden aria-label="사진 보기"><header class="photo-viewer-top"><button type="button" data-photo-close aria-label="사진 닫기">‹</button><span class="photo-viewer-count"></span><button type="button" aria-label="추가 메뉴">···</button></header><div class="photo-viewer-image"><img alt="" tabindex="0" role="button" aria-label="사진 확대"></div><footer class="photo-viewer-bottom"><button type="button" data-photo-prev aria-label="이전 사진">‹</button><button type="button" data-photo-zoom aria-label="사진 확대" aria-pressed="false">＋</button><button type="button" data-photo-favorite aria-label="즐겨찾기">♡</button><button type="button" data-photo-next aria-label="다음 사진">›</button></footer></section>`;
+
+      const viewer = document.querySelector(".photo-viewer");
+      const viewerImage = viewer.querySelector(".photo-viewer-image img");
+      const viewerCount = viewer.querySelector(".photo-viewer-count");
+      const zoomButton = viewer.querySelector("[data-photo-zoom]");
+      const accessView = document.querySelector(".hidden-album-access");
+      const accessDots = [...accessView.querySelectorAll(".hidden-access-dots span")];
+      const photosScroll = document.querySelector(".photos-scroll");
+      let activePhotos = galleryPhotos;
+      let hiddenPasscode = "";
+      let activePhotoIndex = 0;
+      const renderPhotoGrid = (photos, title, hidden = false) => {
+        activePhotos = photos;
+        photosScroll.querySelector(".photos-section-heading").innerHTML = `${hidden ? '<button class="hidden-photo-back" type="button" aria-label="보관함으로">‹</button>' : ""}<h2>${title}</h2><span>${photos.length}장의 사진</span>`;
+        photosScroll.querySelector(".photos-grid").innerHTML = photos.map((photo, index) => `<button class="photo-thumb" type="button" data-photo-index="${index}" aria-label="${photo.alt} 보기"><img src="${photo.src}" alt="${photo.alt}" loading="lazy"></button>`).join("");
+        photosScroll.querySelector(".photos-section-heading h2").style.marginRight = hidden ? "auto" : "0";
+        photosScroll.querySelectorAll("[data-photo-index]").forEach(button => {
+          button.addEventListener("click", () => showPhoto(Number(button.dataset.photoIndex)));
+        });
+      };
+      const updateHiddenDots = () => accessDots.forEach((dot, index) => dot.classList.toggle("is-filled", index < hiddenPasscode.length));
+      const resetHiddenPasscode = () => {
+        hiddenPasscode = "";
+        updateHiddenDots();
+        accessView.querySelector(".hidden-access-dots").classList.remove("is-error");
+      };
+      const togglePhotoZoom = () => {
+        const zoomed = viewerImage.classList.toggle("is-zoomed");
+        viewerImage.setAttribute("aria-label", zoomed ? "사진 축소" : "사진 확대");
+        zoomButton.textContent = zoomed ? "−" : "＋";
+        zoomButton.setAttribute("aria-label", zoomed ? "사진 축소" : "사진 확대");
+        zoomButton.setAttribute("aria-pressed", String(zoomed));
+      };
+      const showPhoto = index => {
+        activePhotoIndex = Math.max(0, Math.min(activePhotos.length - 1, index));
+        viewerImage.classList.remove("is-zoomed");
+        viewerImage.setAttribute("aria-label", "사진 확대");
+        zoomButton.textContent = "＋";
+        zoomButton.setAttribute("aria-label", "사진 확대");
+        zoomButton.setAttribute("aria-pressed", "false");
+        viewerImage.src = activePhotos[activePhotoIndex].src;
+        viewerImage.alt = activePhotos[activePhotoIndex].alt;
+        viewerCount.textContent = `${activePhotoIndex + 1} / ${activePhotos.length}`;
+        viewer.querySelector("[data-photo-prev]").disabled = activePhotoIndex === 0;
+        viewer.querySelector("[data-photo-next]").disabled = activePhotoIndex === activePhotos.length - 1;
+        viewer.hidden = false;
+      };
+
+      renderPhotoGrid(galleryPhotos, "최근 항목");
+      document.querySelector("[data-hidden-tab]").addEventListener("click", () => {
+        resetHiddenPasscode();
+        accessView.hidden = false;
+      });
+      accessView.querySelector(".hidden-access-cancel").addEventListener("click", () => {
+        accessView.hidden = true;
+        resetHiddenPasscode();
+      });
+      accessView.querySelectorAll("[data-hidden-digit]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (hiddenPasscode.length >= 4) return;
+          hiddenPasscode += button.dataset.hiddenDigit;
+          updateHiddenDots();
+          if (hiddenPasscode.length !== 4) return;
+          if (hiddenPasscode === "1226") {
+            accessView.hidden = true;
+            resetHiddenPasscode();
+            renderPhotoGrid(hiddenGalleryPhotos, "숨겨짐", true);
+            document.querySelectorAll(".photos-tab").forEach(tab => tab.classList.toggle("is-active", tab === document.querySelector("[data-hidden-tab]")));
+          } else {
+            accessView.querySelector(".hidden-access-dots").classList.add("is-error");
+            accessView.querySelector(".hidden-access-hint").textContent = "암호가 올바르지 않습니다";
+            setTimeout(() => {
+              resetHiddenPasscode();
+              accessView.querySelector(".hidden-access-hint").textContent = "암호를 입력하여 앨범 보기";
+            }, 550);
+          }
+        });
+      });
+      accessView.querySelector('[data-hidden-action="clear"]').addEventListener("click", resetHiddenPasscode);
+      accessView.querySelector('[data-hidden-action="delete"]').addEventListener("click", () => {
+        hiddenPasscode = hiddenPasscode.slice(0, -1);
+        updateHiddenDots();
+      });
+      document.querySelector("[data-photo-library]").addEventListener("click", () => {
+        renderPhotoGrid(galleryPhotos, "최근 항목");
+        document.querySelectorAll(".photos-tab").forEach(tab => tab.classList.toggle("is-active", tab === document.querySelector("[data-photo-library]")));
+      });
+      photosScroll.querySelector(".photos-section-heading").addEventListener("click", event => {
+        if (!event.target.closest(".hidden-photo-back")) return;
+        renderPhotoGrid(galleryPhotos, "최근 항목");
+        document.querySelectorAll(".photos-tab").forEach(tab => tab.classList.toggle("is-active", tab === document.querySelector("[data-photo-library]")));
+      });
+      viewer.querySelector("[data-photo-close]").addEventListener("click", () => { viewer.hidden = true; });
+      viewer.querySelector("[data-photo-prev]").addEventListener("click", () => showPhoto(activePhotoIndex - 1));
+      viewer.querySelector("[data-photo-next]").addEventListener("click", () => showPhoto(activePhotoIndex + 1));
+      viewerImage.addEventListener("click", togglePhotoZoom);
+      viewerImage.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          togglePhotoZoom();
+        }
+      });
+      zoomButton.addEventListener("click", togglePhotoZoom);
+      viewer.querySelector("[data-photo-favorite]").addEventListener("click", event => {
+        const button = event.currentTarget;
+        button.textContent = button.textContent === "♡" ? "♥" : "♡";
+      });
+    }
+
+    function formatPhoneNumber(value) {
+      const digits = value.replace(/[^\d*#]/g, "").slice(0, 11);
+      if (!/^\d*$/.test(digits)) return digits;
+      if (digits.length <= 3) return digits;
+      if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+      return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+    }
+
+    function renderPhone(tab = phoneTab) {
+      phoneTab = tab;
+      appView.classList.add("is-phone");
+      appView.dataset.phoneTab = tab;
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "전화";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      const content = document.querySelector("#app-content");
+      if (phoneCallActive) {
+        const contact = phoneContacts.find(item => item.number.replace(/\D/g, "") === phoneNumber)
+          || (["01012260819", "01008191226"].includes(phoneNumber) ? phoneContacts.find(item => item.name === "H") : null)
+          || { name: "알 수 없음", color: "#929297" };
+        content.innerHTML = `<section class="phone-call-screen" aria-label="통화 연결 중"><div><div class="phone-contact-avatar" style="--contact-color:${contact.color};margin:0 auto 13px">${escapeHTML(contact.name.slice(0, 1))}</div><h2>${escapeHTML(contact.name)}</h2><p>${escapeHTML(formatPhoneNumber(phoneNumber))}</p><p class="phone-call-status">통화 연결 중…</p></div><button class="phone-end-call" type="button" aria-label="통화 종료">☎</button></section>`;
+        content.querySelector(".phone-end-call").addEventListener("click", endPhoneCall);
+        return;
+      }
+
+      const tabLabels = [
+        ["favorites", "★", "즐겨찾기"],
+        ["recent", "◷", "최근 통화"],
+        ["contacts", "●", "연락처"],
+        ["keypad", "▦", "키패드"],
+        ["voicemail", "◉", "음성 사서함"]
+      ];
+      let pageTitle = { recent: "최근 통화", contacts: "연락처", keypad: "키패드", favorites: "즐겨찾기", voicemail: "음성 사서함" }[tab] || "전화";
+      let pageContent = "";
+      let headingAction = "";
+
+      if (tab === "recent") {
+        headingAction = '<button class="phone-heading-action" type="button" data-phone-edit>편집</button>';
+        const rows = phoneRecentCalls.map((call, index) => {
+          const contact = phoneContacts.find(item => item.name === call.name) || { color: "#a1a1a6" };
+          const missed = call.kind === "부재중";
+          const direction = missed ? "×" : call.kind === "발신" ? "↗" : "↙";
+          return `<div class="phone-call-row${missed ? " is-missed" : ""}" data-phone-contact="${escapeHTML(call.name)}"><span class="phone-call-avatar" style="--contact-color:${contact.color}">${escapeHTML(call.name.slice(0, 1))}</span><span class="phone-call-copy"><span class="phone-call-name">${escapeHTML(call.name)}</span><span class="phone-call-subtitle"><span class="phone-call-direction">${direction}</span>${missed ? "부재중" : call.kind} · ${escapeHTML(call.date)}</span></span><span class="phone-call-time">${escapeHTML(call.time)}</span><span class="phone-row-action" aria-hidden="true">ⓘ</span></div>`;
+        }).join("");
+        pageContent = `<p class="phone-section-label">최근 통화</p>${rows}`;
+      } else if (tab === "contacts") {
+        const rows = phoneContacts
+          .filter(contact => `${contact.name} ${phoneContactDisplayNumber(contact)}`.toLocaleLowerCase("ko").includes(phoneSearchQuery.toLocaleLowerCase("ko")))
+          .map(contact => `<div class="phone-contact-row"><span class="phone-contact-avatar" style="--contact-color:${contact.color}">${escapeHTML(contact.name.slice(0, 1))}</span><span class="phone-contact-copy"><span class="phone-contact-name">${escapeHTML(contact.name)}</span><span class="phone-contact-subtitle">${escapeHTML(phoneContactDisplayNumber(contact))}</span></span></div>`).join("");
+        headingAction = '<button class="phone-heading-action" type="button" data-phone-add-contact>＋</button>';
+        pageContent = `<label class="phone-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="연락처 검색" placeholder="검색" value="${escapeHTML(phoneSearchQuery)}"></label><p class="phone-section-label">연락처</p>${rows || '<p class="phone-empty">연락처가 없습니다</p>'}`;
+      } else if (tab === "keypad") {
+        const keys = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", "+"], ["#", ""]];
+        pageContent = `<section class="phone-keypad-view" aria-label="전화 키패드"><div class="phone-dial-display"><div class="phone-dial-number" aria-live="polite">${escapeHTML(formatPhoneNumber(phoneNumber))}</div>${phoneNumber ? '<button class="phone-add-contact" type="button" data-phone-add-number>번호 추가</button>' : '<span class="phone-add-contact" aria-hidden="true">&nbsp;</span>'}</div><div class="phone-keypad-grid">${keys.map(([number, letters]) => `<button class="phone-key${letters ? "" : " key-symbol"}" type="button" data-phone-digit="${number}" aria-label="${number} ${letters}"><span class="phone-key-number">${number}</span><span class="phone-key-letters">${letters || "&nbsp;"}</span></button>`).join("")}</div><div class="phone-actions"><button class="phone-call-button" type="button" data-phone-call aria-label="전화 걸기"${phoneNumber ? "" : " disabled"}>☎</button>${phoneNumber ? '<button class="phone-delete-button" type="button" data-phone-delete aria-label="마지막 숫자 지우기">×</button>' : ""}</div></section>`;
+      } else if (tab === "favorites") {
+        pageContent = '<p class="phone-empty">즐겨찾기에 추가된 연락처가 없습니다</p>';
+      } else {
+        pageContent = '<div class="phone-voicemail"><span style="font-size:30px">◉</span><p>음성 사서함을 사용할 수 없습니다</p></div>';
+      }
+
+      const heading = `<h2>${escapeHTML(pageTitle)}</h2>`;
+      content.innerHTML = `<section class="phone-app" aria-label="전화 앱"><header class="phone-page-heading"><button class="phone-back" type="button" data-phone-home-back aria-label="홈 화면으로">‹</button>${heading}${headingAction}</header><div class="phone-scroll">${pageContent}</div><nav class="phone-tabs" aria-label="전화 메뉴">${tabLabels.map(([id, icon, label]) => `<button class="phone-tab${tab === id ? " is-active" : ""}" type="button" data-phone-tab="${id}"${["favorites", "voicemail"].includes(id) ? " disabled" : ""}><span class="phone-tab-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join("")}</nav></section>`;
+      renderPhoneNotification();
+
+      content.querySelectorAll("[data-phone-tab]:not(:disabled)").forEach(button => {
+        button.addEventListener("click", () => {
+          phoneSelectedContact = "";
+          renderPhone(button.dataset.phoneTab);
+        });
+      });
+      content.querySelector("[data-phone-edit]")?.addEventListener("click", () => showToast("통화 기록 편집"));
+      content.querySelector("[data-phone-add-contact]")?.addEventListener("click", () => showToast("연락처 앱에서 새 연락처를 추가하세요"));
+      content.querySelector("[data-phone-home-back]")?.addEventListener("click", closeApp);
+      content.querySelector(".phone-search input")?.addEventListener("input", event => {
+        phoneSearchQuery = event.target.value;
+        const scroll = content.querySelector(".phone-scroll");
+        const rows = phoneContacts
+          .filter(contact => `${contact.name} ${phoneContactDisplayNumber(contact)}`.toLocaleLowerCase("ko").includes(phoneSearchQuery.toLocaleLowerCase("ko")))
+          .map(contact => `<div class="phone-contact-row"><span class="phone-contact-avatar" style="--contact-color:${contact.color}">${escapeHTML(contact.name.slice(0, 1))}</span><span class="phone-contact-copy"><span class="phone-contact-name">${escapeHTML(contact.name)}</span><span class="phone-contact-subtitle">${escapeHTML(phoneContactDisplayNumber(contact))}</span></span></div>`).join("");
+        scroll.innerHTML = `<label class="phone-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="연락처 검색" placeholder="검색" value="${escapeHTML(phoneSearchQuery)}"></label><p class="phone-section-label">연락처</p>${rows || '<p class="phone-empty">연락처가 없습니다</p>'}`;
+        const search = scroll.querySelector(".phone-search input");
+        search.focus();
+        search.setSelectionRange(search.value.length, search.value.length);
+      });
+      content.querySelectorAll("[data-phone-digit]").forEach(button => button.addEventListener("click", () => appendPhoneDigit(button.dataset.phoneDigit)));
+      content.querySelector("[data-phone-delete]")?.addEventListener("click", deletePhoneDigit);
+      content.querySelector("[data-phone-add-number]")?.addEventListener("click", () => showToast("번호를 연락처에 추가하세요"));
+      content.querySelector("[data-phone-call]")?.addEventListener("click", startPhoneCall);
+    }
+
+    function renderPhoneNotification() {
+      const phoneApp = document.querySelector(".phone-app");
+      if (!phoneApp || !phoneIncomingMessage) return;
+      const banner = document.createElement("button");
+      banner.className = "phone-message-banner";
+      banner.type = "button";
+      banner.setAttribute("aria-label", `H에게서 온 메시지: ${phoneIncomingMessage.text}`);
+      banner.innerHTML = `<span class="phone-message-avatar">H</span><span class="phone-message-copy"><span class="phone-message-topline"><span>H</span><span class="phone-message-time">지금</span></span><span class="phone-message-preview">${escapeHTML(phoneIncomingMessage.text)}</span></span>`;
+      banner.addEventListener("click", () => {
+        clearTimeout(phoneIncomingMessageTimer);
+        phoneIncomingMessageTimer = null;
+        phoneIncomingMessage = null;
+        const conversation = conversations.find(item => item.name === "H");
+        const messagesApp = apps.find(item => item.name === "메시지");
+        if (!conversation || !messagesApp) {
+          showToast("메시지를 열 수 없습니다");
+          return;
+        }
+        openApp(messagesApp);
+        renderMessageThread(conversation);
+      });
+      phoneApp.append(banner);
+    }
+
+    function receiveHMessage() {
+      if (phoneHMessageDelivered) return;
+      phoneHMessageDelivered = true;
+      let conversation = conversations.find(item => item.name === "H");
+      if (!conversation) {
+        conversation = { name: "H", avatar: "H", color: "#ac7f98", time: "지금", preview: "", unread: false, messages: [] };
+        conversations.unshift(conversation);
+      }
+      conversation.messages.push(
+        { date: "2026년 12월 26일", sender: "H", time: "지금", text: "지연아" },
+        { date: "2026년 12월 26일", sender: "H", time: "지금", text: "우리 사귈래?" }
+      );
+      conversation.time = "지금";
+      conversation.preview = "우리 사귈래?";
+      conversation.unread = true;
+      conversations.splice(conversations.indexOf(conversation), 1);
+      conversations.unshift(conversation);
+      phoneIncomingMessage = { text: "우리 사귈래?" };
+      clearTimeout(phoneIncomingMessageTimer);
+      phoneIncomingMessageTimer = setTimeout(() => {
+        phoneIncomingMessage = null;
+        phoneIncomingMessageTimer = null;
+        document.querySelector(".phone-message-banner")?.remove();
+      }, 5000);
+      renderPhoneNotification();
+    }
+
+    function appendPhoneDigit(digit) {
+      if (phoneNumber.length >= 11) return;
+      if (!/^[0-9]$/.test(digit)) return;
+      phoneNumber += digit;
+      renderPhone("keypad");
+    }
+
+    function deletePhoneDigit() {
+      phoneNumber = phoneNumber.slice(0, -1);
+      if (!["01012260819", "01008191226"].includes(phoneNumber)) phoneHMessageDelivered = false;
+      renderPhone("keypad");
+    }
+
+    function startPhoneRinging() {
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) {
+        showToast("이 브라우저에서는 통화음을 재생할 수 없어요");
+        return;
+      }
+      try {
+        const context = new AudioContextConstructor();
+        const gain = context.createGain();
+        const oscillators = [440, 480].map(frequency => {
+          const oscillator = context.createOscillator();
+          oscillator.frequency.value = frequency;
+          oscillator.connect(gain);
+          oscillator.start();
+          return oscillator;
+        });
+        gain.gain.value = 0.035;
+        gain.connect(context.destination);
+        phoneRingAudio = { context, gain, oscillators };
+        let ringsPlayed = 0;
+        const ringOnce = () => {
+          if (!phoneRingAudio || ringsPlayed >= 3) return;
+          ringsPlayed += 1;
+          gain.gain.setTargetAtTime(0.035, context.currentTime, 0.025);
+          phoneRingInterval = setTimeout(() => {
+            if (!phoneRingAudio) return;
+            gain.gain.setTargetAtTime(0, context.currentTime, 0.025);
+            if (ringsPlayed < 3) phoneRingInterval = setTimeout(ringOnce, 350);
+          }, 450);
+        };
+        ringOnce();
+        context.resume().catch(error => {
+          console.error("Could not start the simulated phone ring.", error);
+          showToast("통화음을 재생하지 못했어요");
+        });
+      } catch (error) {
+        console.error("Could not create the simulated phone ring.", error);
+        showToast("통화음을 재생하지 못했어요");
+      }
+    }
+
+    function stopPhoneRinging() {
+      clearTimeout(phoneRingInterval);
+      phoneRingInterval = null;
+      if (!phoneRingAudio) return;
+      const { context, gain, oscillators } = phoneRingAudio;
+      phoneRingAudio = null;
+      gain.gain.setTargetAtTime(0, context.currentTime, 0.02);
+      oscillators.forEach(oscillator => oscillator.stop());
+      context.close().catch(error => console.error("Could not close the simulated phone ring.", error));
+    }
+
+    function startPhoneCall() {
+      if (phoneHMessagePending) return;
+      if (!/^\d+$/.test(phoneNumber)) {
+        showToast("전화번호를 확인해 주세요");
+        return;
+      }
+      const digits = phoneNumber;
+      if (!["01012260819", "01008191226"].includes(digits)) {
+        showToast("연결할 수 없는 번호입니다");
+        return;
+      }
+      phoneCallActive = true;
+      const generation = ++phoneCallGeneration;
+      renderPhone("keypad");
+      startPhoneRinging();
+      phoneCallTimer = setTimeout(() => finishPhoneCall(generation), 2050);
+    }
+
+    function finishPhoneCall(generation) {
+      if (!phoneCallActive || generation !== phoneCallGeneration) return;
+      clearTimeout(phoneCallTimer);
+      phoneCallTimer = null;
+      stopPhoneRinging();
+      phoneCallActive = false;
+      phoneRecentCalls.unshift({ name: "H", date: "2026년 12월 26일", time: "지금", kind: "발신" });
+      renderPhone("keypad");
+      phoneHMessagePending = true;
+      phoneHMessageDelayTimer = setTimeout(() => {
+        phoneHMessageDelayTimer = null;
+        phoneHMessagePending = false;
+        receiveHMessage();
+      }, 2000);
+    }
+
+    function endPhoneCall() {
+      clearTimeout(phoneCallTimer);
+      phoneCallTimer = null;
+      phoneCallGeneration += 1;
+      stopPhoneRinging();
+      phoneCallActive = false;
+      renderPhone("keypad");
+      showToast("통화가 종료됐어요");
+    }
+
+    function renderCamera() {
+      appView.classList.add("is-camera");
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "카메라";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      document.querySelector("#app-content").innerHTML = `<section class="camera-app" aria-label="카메라 미리 보기"><img class="camera-preview" alt=""><img class="camera-frame" src="./assets/camera-frame.svg" alt="" aria-hidden="true"><button class="camera-back" type="button" aria-label="홈 화면으로" title="홈 화면으로"></button><button class="camera-play" type="button" aria-label="재생 중" disabled></button><span class="camera-play-status" role="status" aria-live="polite">재생 중</span></section>`;
+
+      const cameraApp = document.querySelector(".camera-app");
+      const preview = cameraApp.querySelector(".camera-preview");
+      cameraApp.querySelector(".camera-back").addEventListener("click", closeApp);
+      const playButton = cameraApp.querySelector(".camera-play");
+      const playbackStatus = cameraApp.querySelector(".camera-play-status");
+      const renderGeneration = cameraPlaybackGeneration;
+      let playbackSequence = 0;
+      phoneScreen.classList.add("is-camera-open");
+
+      const playOnce = () => {
+        const sequence = ++playbackSequence;
+        const stillCurrent = () => renderGeneration === cameraPlaybackGeneration && sequence === playbackSequence;
+        playButton.disabled = true;
+        playButton.setAttribute("aria-label", "재생 중");
+        playbackStatus.textContent = "재생 중";
+        preview.onload = () => {
+          if (!stillCurrent()) return;
+          cameraPlaybackTimer = setTimeout(() => {
+            if (!stillCurrent()) return;
+            cameraPlaybackTimer = null;
+            playButton.disabled = false;
+            playButton.setAttribute("aria-label", "한 번 더 재생");
+            playbackStatus.textContent = "재생이 끝났습니다";
+          }, cameraGifDuration);
+          preview.onload = null;
+        };
+        preview.onerror = () => {
+          if (!stillCurrent()) return;
+          playButton.disabled = false;
+          playButton.setAttribute("aria-label", "다시 시도");
+          playbackStatus.textContent = "GIF를 불러오지 못했습니다";
+          preview.onerror = null;
+        };
+        preview.src = `./assets/camera-once.gif?play=${sequence}`;
+      };
+
+      playButton.addEventListener("click", playOnce);
+      playOnce();
+    }
+
+    function renderNotes() {
+      appView.classList.add("is-notes");
+      appView.dataset.noteView = "list";
+      document.querySelector("#app-title").textContent = "모든 iCloud";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      renderNotesList();
+    }
+
+    function renderNotesList(query = "") {
+      appView.dataset.noteView = "list";
+      document.querySelector("#app-title").textContent = "모든 iCloud";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      const content = document.querySelector("#app-content");
+      const renderRows = searchQuery => notes
+        .map((note, index) => ({ note, index }))
+        .filter(({ note }) => `${note.title}\n${note.body}`.toLocaleLowerCase("ko").includes(searchQuery.toLocaleLowerCase("ko")))
+        .map(({ note, index }) => {
+          const preview = note.body.split("\n").find(line => line.trim()) || "내용 없음";
+          const title = note.title || "제목 없음";
+          return `<button class="note-row" type="button" data-note-index="${index}" aria-label="${escapeHTML(title)} 메모 열기"><span class="note-row-copy"><span class="note-row-title">${escapeHTML(title)}</span><span class="note-row-preview">${escapeHTML(preview)}</span></span><span class="note-row-meta">${escapeHTML(note.date || "")}</span></button>`;
+        }).join("") || '<p class="notes-empty">메모가 없습니다</p>';
+      content.innerHTML = `<section class="notes-list-view" aria-label="메모 목록"><label class="notes-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="검색" aria-label="메모 검색" value="${escapeHTML(query)}"></label><h2 class="notes-section-title">메모</h2><div class="notes-list">${renderRows(query)}</div><footer class="notes-toolbar"><span>${notes.length}개의 메모</span><button class="notes-compose" type="button" aria-label="새 메모">▤</button></footer></section>`;
+      const bindNoteRows = () => content.querySelectorAll("[data-note-index]").forEach(button => {
+        button.addEventListener("click", () => renderNoteEditor(Number(button.dataset.noteIndex)));
+      });
+      content.querySelector(".notes-search input").addEventListener("input", event => {
+        const searchQuery = event.target.value;
+        content.querySelector(".notes-list").innerHTML = renderRows(searchQuery);
+        bindNoteRows();
+      });
+      bindNoteRows();
+      content.querySelector(".notes-compose").addEventListener("click", () => {
+        notes.unshift({ title: "", body: "", date: "2026년 12월 26일" });
+        renderNoteEditor(0);
+      });
+    }
+
+    function renderNoteEditor(index) {
+      const note = notes[index];
+      if (!note) return;
+      appView.dataset.noteView = "editor";
+      document.querySelector("#app-title").textContent = "메모";
+      document.querySelector("#app-back").setAttribute("aria-label", "메모 목록으로");
+      const content = document.querySelector("#app-content");
+      content.innerHTML = `<section class="note-editor-view" aria-label="메모 편집"><div class="note-editor-date">${escapeHTML(note.date || "")}</div><input class="note-editor-title" type="text" aria-label="메모 제목" placeholder="제목" value="${escapeHTML(note.title)}"><textarea class="note-editor-body" aria-label="메모 내용" placeholder="메모">${escapeHTML(note.body)}</textarea></section>`;
+      content.querySelector(".note-editor-title").addEventListener("input", event => { note.title = event.target.value; });
+      content.querySelector(".note-editor-body").addEventListener("input", event => { note.body = event.target.value; });
+    }
+
+    function renderCalendar() {
+      appView.classList.remove("is-messages");
+      appView.classList.add("is-calendar");
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "캘린더";
+      document.querySelector("#app-content").innerHTML = `<section class="calendar-app" aria-label="캘린더"><div class="calendar-toolbar"><div class="calendar-year"><button class="calendar-action back" type="button" data-calendar-close aria-label="홈 화면으로">‹</button><span class="calendar-year-label" id="calendar-year">2026년</span></div><div class="calendar-actions"><button class="calendar-action" type="button" data-calendar-view aria-label="날짜 간격 조절">▤</button><input class="calendar-search" type="search" placeholder="날짜 검색" aria-label="날짜 검색"><button class="calendar-action" type="button" data-calendar-search aria-label="검색">⌕</button><button class="calendar-action" type="button" data-calendar-add aria-label="새 일정">＋</button></div></div><div class="calendar-weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="calendar-scroll" aria-label="월별 달력"></div><footer class="calendar-bottom"><button type="button" data-calendar-today>오늘</button><button class="calendar-bottom-title" type="button" data-calendar-current-month id="calendar-month-label">12월</button><button type="button" data-calendar-invite>초대</button></footer><div class="calendar-detail-layer" hidden><section class="calendar-detail-sheet" role="dialog" aria-modal="true"><div class="calendar-detail-top"><span class="calendar-detail-date"></span><button class="calendar-detail-close" type="button" aria-label="상세 닫기">×</button></div><div class="calendar-detail-mark"></div><h2 class="calendar-detail-title"></h2></section></div></section>`;
+
+      calendarStartYear = 2025;
+      calendarEndYear = 2027;
+      calendarFocusDate = new Date(calendarSelectedDate.getFullYear(), calendarSelectedDate.getMonth(), 1);
+      const scroller = document.querySelector(".calendar-scroll");
+      scroller.innerHTML = calendarYearMarkup(calendarStartYear) + calendarYearMarkup(calendarStartYear + 1) + calendarYearMarkup(calendarEndYear);
+      requestAnimationFrame(() => scrollCalendarToDate(calendarFocusDate, "auto"));
+
+      scroller.addEventListener("scroll", () => {
+        updateCalendarHeader();
+        if (scroller.scrollTop < 100) {
+          calendarStartYear -= 1;
+          appendCalendarYear(calendarStartYear, true);
+          updateCalendarHeader();
+        } else if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 120) {
+          calendarEndYear += 1;
+          appendCalendarYear(calendarEndYear);
+        }
+      }, { passive: true });
+
+      scroller.addEventListener("pointerdown", event => {
+        calendarSwipeStart = { x: event.clientX, y: event.clientY };
+      });
+      scroller.addEventListener("pointerup", event => {
+        if (!calendarSwipeStart) return;
+        const deltaX = event.clientX - calendarSwipeStart.x;
+        const deltaY = event.clientY - calendarSwipeStart.y;
+        calendarSwipeStart = null;
+        if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) shiftCalendarMonth(deltaX < 0 ? 1 : -1);
+      });
+      scroller.addEventListener("pointercancel", () => { calendarSwipeStart = null; });
+
+      document.querySelector("[data-calendar-close]").addEventListener("click", closeApp);
+      document.querySelector("[data-calendar-view]").addEventListener("click", () => document.querySelector(".calendar-app").classList.toggle("is-compact"));
+      document.querySelector("[data-calendar-search]").addEventListener("click", () => {
+        const search = document.querySelector(".calendar-search");
+        search.classList.toggle("is-open");
+        if (search.classList.contains("is-open")) search.focus();
+        else search.value = "";
+        scroller.querySelectorAll(".calendar-month").forEach(month => { month.hidden = false; });
+      });
+      document.querySelector(".calendar-search").addEventListener("input", event => {
+        const query = event.target.value.trim();
+        scroller.querySelectorAll(".calendar-month").forEach(month => { month.hidden = query !== "" && !month.textContent.includes(query); });
+      });
+      document.querySelector("[data-calendar-add]").addEventListener("click", () => showToast("날짜를 선택해 새 일정을 시작하세요"));
+      document.querySelector("[data-calendar-today]").addEventListener("click", () => {
+        calendarSelectedDate = new Date(2026, 11, 26);
+        scroller.querySelectorAll(".calendar-day.is-selected").forEach(day => {
+          day.classList.remove("is-selected");
+          day.setAttribute("aria-pressed", "false");
+        });
+        const today = scroller.querySelector('[data-calendar-date="2026-12-26"]');
+        today?.classList.add("is-selected");
+        today?.setAttribute("aria-pressed", "true");
+        scrollCalendarToDate(calendarSelectedDate);
+      });
+      document.querySelector("[data-calendar-current-month]").addEventListener("click", () => scrollCalendarToDate(calendarFocusDate));
+      document.querySelector("[data-calendar-invite]").addEventListener("click", () => showToast("초대할 사람을 선택하세요"));
+      document.querySelector(".calendar-detail-layer").addEventListener("click", hideCalendarDetails);
+      document.querySelector(".calendar-detail-sheet").addEventListener("click", event => event.stopPropagation());
+      document.querySelector(".calendar-detail-close").addEventListener("click", hideCalendarDetails);
+      scroller.addEventListener("click", event => {
+        const day = event.target.closest("[data-calendar-date]");
+        if (!day) return;
+        scroller.querySelectorAll(".calendar-day.is-selected").forEach(selected => {
+          selected.classList.remove("is-selected");
+          selected.setAttribute("aria-pressed", "false");
+        });
+        day.classList.add("is-selected");
+        day.setAttribute("aria-pressed", "true");
+        const [year, month, date] = day.dataset.calendarDate.split("-").map(Number);
+        calendarSelectedDate = new Date(year, month - 1, date);
+        const detail = day.dataset.calendarDetail;
+        if (detail) showCalendarDetails(day.dataset.calendarDate, day.dataset.calendarMark, detail);
+        else hideCalendarDetails();
+      });
+    }
+
+    function renderMusic() {
+      appView.classList.remove("is-messages", "is-calendar", "is-photos", "is-notes", "is-phone");
+      appView.classList.add("is-music");
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "음악";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      document.querySelector("#app-content").innerHTML = `
+        <section class="music-app">
+          <div class="music-scroll">
+            <header class="music-album-header">
+              <div class="music-artwork"><img class="music-artwork-image" alt=""></div>
+              <div class="music-album-meta"><h2 class="music-album-title"></h2><p class="music-album-artist"></p></div>
+            </header>
+            <div class="music-controls">
+              <button class="music-control" type="button" data-music-main-play><span>▶</span><span>재생</span></button>
+              <button class="music-control" type="button" data-music-shuffle><span>⤨</span><span>셔플</span></button>
+            </div>
+            <div class="music-track-list"></div>
+          </div>
+          <section class="music-mini-player">
+            <div class="music-mini-art"><img class="music-mini-art-image" alt=""></div>
+            <div class="music-mini-copy"><span class="music-mini-title"></span><span class="music-mini-artist"></span></div>
+            <div class="music-mini-actions"><button type="button" data-music-mini-toggle aria-label="재생">▶</button><button type="button" data-music-next aria-label="다음 곡">››</button></div>
+          </section>
+          <input class="music-progress" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+          <div class="music-volume"><span aria-hidden="true">◖</span><input type="range" min="0" max="1" step="0.01" value="0.8" aria-label="음량"><span aria-hidden="true">◗</span></div>
+          <nav class="music-tabs" aria-label="음악 메뉴"><button class="music-tab is-active" type="button" aria-label="보관함">▣</button><button class="music-tab" type="button" aria-label="즐겨찾기">♥</button><button class="music-tab" type="button" aria-label="둘러보기">♫</button><button class="music-tab" type="button" aria-label="라디오">◉</button><button class="music-tab" type="button" aria-label="검색">⌕</button></nav>
+        </section>`;
+
+      const content = document.querySelector("#app-content");
+      const trackList = content.querySelector(".music-track-list");
+      const albumTitle = content.querySelector(".music-album-title");
+      const albumArtist = content.querySelector(".music-album-artist");
+      const albumArt = content.querySelector(".music-artwork-image");
+      const miniTitle = content.querySelector(".music-mini-title");
+      const miniArtist = content.querySelector(".music-mini-artist");
+      const miniArt = content.querySelector(".music-mini-art-image");
+      const progress = content.querySelector(".music-progress");
+      const playButtons = [content.querySelector("[data-music-main-play]"), content.querySelector("[data-music-mini-toggle]")];
+
+      const updateMusicDisplay = () => {
+        const track = musicSlots[activeMusicSlot];
+        const title = track.title;
+        const artist = track.artist;
+        albumTitle.textContent = title;
+        albumArtist.textContent = artist;
+        albumArt.src = track.art;
+        albumArt.alt = `${title} 앨범 커버`;
+        miniTitle.textContent = title;
+        miniArtist.textContent = artist;
+        miniArt.src = track.art;
+        miniArt.alt = `${title} 앨범 커버`;
+        playButtons.forEach(button => {
+          const icon = button.querySelector("span");
+          if (icon) icon.textContent = musicAudio.paused ? "▶" : "Ⅱ";
+          else button.textContent = musicAudio.paused ? "▶" : "Ⅱ";
+          const label = button.querySelectorAll("span")[1];
+          if (label) label.textContent = musicAudio.paused ? "재생" : "일시 정지";
+          button.setAttribute("aria-label", musicAudio.paused ? "재생" : "일시 정지");
+        });
+        const duration = Number.isFinite(musicAudio.duration) ? musicAudio.duration : 0;
+        progress.value = duration ? String(Math.round((musicAudio.currentTime / duration) * 1000)) : "0";
+      };
+
+      const renderTrackRows = () => {
+        trackList.innerHTML = musicSlots.map((track, index) => `<div class="music-track-row${index === activeMusicSlot ? " is-active" : ""}"><button class="music-track-select" type="button" data-music-select="${index}" aria-label="${escapeHTML(track.title)} 선택"><span class="music-track-art"><img src="${track.art}" alt=""></span><span class="music-track-copy"><span class="music-track-title">${escapeHTML(track.title)}</span><span class="music-track-subtitle">${escapeHTML(track.artist)} · 미리듣기</span></span></button><button class="music-track-play" type="button" data-music-play-track="${index}" aria-label="${index === activeMusicSlot && !musicAudio.paused ? "일시 정지" : `${escapeHTML(track.title)} 재생`}">${index === activeMusicSlot && !musicAudio.paused ? "Ⅱ" : "▶"}</button></div>`).join("");
+        trackList.querySelectorAll("[data-music-select]").forEach(button => button.addEventListener("click", () => {
+          activeMusicSlot = Number(button.dataset.musicSelect);
+          const track = musicSlots[activeMusicSlot];
+          musicAudio.pause();
+          musicAudio.src = track.url;
+          musicAudio.load();
+          renderTrackRows();
+          updateMusicDisplay();
+        }));
+        trackList.querySelectorAll("[data-music-play-track]").forEach(button => button.addEventListener("click", () => playTrack(Number(button.dataset.musicPlayTrack))));
+      };
+
+      const playTrack = async index => {
+        const track = musicSlots[index];
+        if (index === activeMusicSlot && !musicAudio.paused) {
+          musicAudio.pause();
+        } else {
+          activeMusicSlot = index;
+          if (musicAudio.src !== track.url) {
+            musicAudio.src = track.url;
+            musicAudio.load();
+          }
+          try {
+            await musicAudio.play();
+          } catch (error) {
+            console.error("Could not play the Apple Music preview.", error);
+            showToast("미리듣기를 재생할 수 없어요");
+          }
+        }
+        renderTrackRows();
+        updateMusicDisplay();
+      };
+
+      const playSelectedTrack = () => playTrack(activeMusicSlot);
+
+      playButtons.forEach(button => button.addEventListener("click", playSelectedTrack));
+      content.querySelector("[data-music-shuffle]").addEventListener("click", () => {
+        const available = musicSlots.map((track, index) => track ? index : -1).filter(index => index >= 0);
+        if (!available.length) {
+          showToast("먼저 노래 파일을 추가해 주세요");
+          return;
+        }
+        musicShuffle = !musicShuffle;
+        if (musicShuffle) activeMusicSlot = available[Math.floor(Math.random() * available.length)];
+        renderTrackRows();
+        const track = musicSlots[activeMusicSlot];
+        musicAudio.src = track.url;
+        musicAudio.load();
+        if (musicShuffle) playSelectedTrack();
+        content.querySelector("[data-music-shuffle]").classList.toggle("is-active", musicShuffle);
+      });
+      content.querySelector("[data-music-next]").addEventListener("click", () => {
+        const available = musicSlots.map((track, index) => track ? index : -1).filter(index => index >= 0);
+        if (available.length < 2) return;
+        const currentPosition = available.indexOf(activeMusicSlot);
+        activeMusicSlot = available[(currentPosition + 1) % available.length];
+        musicAudio.src = musicSlots[activeMusicSlot].url;
+        musicAudio.play().catch(() => showToast("이 노래 파일을 재생할 수 없어요"));
+        renderTrackRows();
+        updateMusicDisplay();
+      });
+      progress.addEventListener("input", () => {
+        if (Number.isFinite(musicAudio.duration)) musicAudio.currentTime = (Number(progress.value) / 1000) * musicAudio.duration;
+      });
+      content.querySelector(".music-volume input").addEventListener("input", event => { musicAudio.volume = Number(event.target.value); });
+      musicAudio.ontimeupdate = updateMusicDisplay;
+      musicAudio.onplay = updateMusicDisplay;
+      musicAudio.onpause = updateMusicDisplay;
+      musicAudio.onended = () => {
+        const available = musicSlots.map((track, index) => track ? index : -1).filter(index => index >= 0);
+        if (available.length > 1) {
+          const currentPosition = available.indexOf(activeMusicSlot);
+          activeMusicSlot = available[(currentPosition + 1) % available.length];
+          musicAudio.src = musicSlots[activeMusicSlot].url;
+          musicAudio.play().catch(() => {});
+          renderTrackRows();
+        } else {
+          updateMusicDisplay();
+        }
+      };
+
+      renderTrackRows();
+      updateMusicDisplay();
+    }
+
+    function renderSafari() {
+      appView.classList.remove("is-messages", "is-calendar", "is-photos", "is-camera", "is-notes", "is-phone", "is-music");
+      appView.classList.add("is-safari");
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "Safari";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      let history = [
+        "바람 들킴",
+        "강아지 사료 추천",
+        "소심한 성격 좋아하는 선물",
+        "여성 모자 추천",
+        "양다리",
+        "집들이 선물",
+        "빵 추천"
+      ];
+      document.querySelector("#app-content").innerHTML = `<section class="safari-app"><label class="safari-address"><span class="safari-address-icon" aria-hidden="true">⌕</span><input type="search" readonly aria-label="검색창" placeholder="검색 또는 웹 사이트 이름 입력"><span aria-hidden="true">⟳</span></label><h2 class="safari-history-heading">최근 검색</h2><div class="safari-history" aria-label="검색 기록"></div><div class="safari-toolbar" aria-hidden="true"><span class="is-muted">‹</span><span class="is-muted">›</span><span>□↑</span><span>▣</span><span>▤</span></div></section>`;
+
+      const historyList = document.querySelector(".safari-history");
+      const renderHistory = () => {
+        historyList.innerHTML = history.length
+          ? history.map((query, index) => `<div class="safari-history-item"><span class="safari-history-icon" aria-hidden="true">◷</span><span class="safari-history-copy">${escapeHTML(query)}</span><button class="safari-history-delete" type="button" data-delete-history="${index}" aria-label="${escapeHTML(query)} 기록 삭제">×</button></div>`).join("")
+          : '<p class="phone-empty">검색 기록이 없습니다</p>';
+        historyList.querySelectorAll("[data-delete-history]").forEach(button => button.addEventListener("click", () => {
+          history.splice(Number(button.dataset.deleteHistory), 1);
+          renderHistory();
+        }));
+      };
+
+      renderHistory();
+    }
+
+    function renderInstagram() {
+      appView.classList.remove("is-messages", "is-calendar", "is-photos", "is-camera", "is-notes", "is-phone", "is-music", "is-safari");
+      appView.classList.add("is-instagram");
+      appView.dataset.messageView = "";
+      document.querySelector("#app-title").textContent = "Instagram";
+      document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      const stories = [
+        { name: "bn_95819", photo: "./assets/instagram/bn-95819.jpg" },
+        { name: "hyun_", photo: "./assets/instagram/hyun-profile.jpg" },
+        { name: "juyeo_n.n", photo: galleryPhotos[2].src },
+        { name: "luda_bang9", photo: galleryPhotos[1].src }
+      ];
+      const posts = [
+        { user: "hyun_", avatar: "./assets/instagram/hyun-profile.jpg", photo: { src: "./assets/instagram/hyun-post.jpg", alt: "hyun_ 게시물 사진" }, caption: "j" },
+        { user: "juyeo_n.n", avatar: galleryPhotos[2].src, photo: galleryPhotos[2], caption: "좋은 순간을 모아서" },
+        { user: "luda_bang9", avatar: galleryPhotos[1].src, photo: galleryPhotos[1], caption: "🐰" },
+        { user: "bn_95819", avatar: "./assets/instagram/bn-95819.jpg", photo: galleryPhotos[3], caption: "예뿌니" }
+      ];
+      const content = document.querySelector("#app-content");
+      let activeView = "feed";
+      const render = () => {
+        appView.dataset.instagramView = activeView;
+        const view = activeView === "feed"
+          ? `<div class="instagram-feed"><div class="instagram-stories">${stories.map(story => `<button class="instagram-story" type="button" data-instagram-story><span class="instagram-story-ring"><img src="${story.photo}" alt=""></span><span>${story.name}</span></button>`).join("")}</div>${posts.map(post => `<article class="instagram-post"><header class="instagram-post-header"><img class="instagram-post-avatar" src="${post.avatar}" alt=""><span class="instagram-post-user">${post.user}</span><button class="instagram-post-more" type="button" aria-label="더 보기">···</button></header><img class="instagram-post-image" src="${post.photo.src}" alt="${post.caption}" loading="lazy"><div class="instagram-post-actions"><button type="button" class="instagram-like" aria-label="좋아요" aria-pressed="false"><svg class="instagram-action-icon instagram-action-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg></button><button type="button" aria-label="댓글"><span class="instagram-action-icon instagram-action-comment" aria-hidden="true"></span></button><button type="button" aria-label="공유"><span class="instagram-action-icon instagram-action-share" aria-hidden="true"></span></button></div><p class="instagram-post-caption"><strong>${post.user}</strong> ${post.caption}</p></article>`).join("")}</div>`
+          : `<section class="instagram-profile"><header class="instagram-profile-top"><img class="instagram-profile-avatar" src="./assets/instagram/bn-95819.jpg" alt="bn_95819 프로필 사진"><div class="instagram-profile-stats"><div class="instagram-profile-stat"><strong>1</strong><span>게시물</span></div><div class="instagram-profile-stat"><strong>500</strong><span>팔로워</span></div><div class="instagram-profile-stat"><strong>25</strong><span>팔로잉</span></div></div></header><button class="instagram-profile-edit" type="button">프로필 편집</button><p class="instagram-profile-name">bn_95819</p><div class="instagram-profile-grid"><img src="${galleryPhotos[5].src}" alt="6번째 게시물 사진" loading="lazy"></div></section>`;
+        content.innerHTML = `<section class="instagram-app">${view}<nav class="instagram-tabs" aria-label="Instagram 메뉴"><button class="${activeView === "feed" ? "is-active" : ""}" type="button" data-instagram-home aria-label="홈">⌂</button><button type="button" aria-label="검색">⌕</button><button type="button" aria-label="새 게시물">＋</button><button type="button" aria-label="좋아요">♡</button><button class="${activeView === "profile" ? "is-active" : ""}" type="button" data-instagram-profile aria-label="프로필">●</button></nav></section>`;
+      };
+
+      const storyViewer = document.createElement("section");
+      storyViewer.className = "instagram-story-viewer";
+      storyViewer.hidden = true;
+      storyViewer.setAttribute("role", "dialog");
+      storyViewer.setAttribute("aria-label", "bn_95819 스토리");
+      storyViewer.innerHTML = `<header class="instagram-story-viewer-top"><div class="instagram-story-progress"><span class="instagram-story-progress-fill"></span></div><button class="instagram-story-close" type="button" aria-label="스토리 닫기">×</button></header><div class="instagram-story-photo"><img src="./assets/instagram/bn-95819-story.jpg" alt="bn_95819 스토리 사진"></div>`;
+      let storyTimer = null;
+      const storyProgressFill = storyViewer.querySelector(".instagram-story-progress-fill");
+      const closeStory = () => {
+        clearTimeout(storyTimer);
+        storyTimer = null;
+        storyViewer.hidden = true;
+        storyProgressFill.style.transition = "none";
+        storyProgressFill.style.width = "0";
+      };
+      const openStory = () => {
+        clearTimeout(storyTimer);
+        storyProgressFill.style.transition = "none";
+        storyProgressFill.style.width = "0";
+        void storyProgressFill.offsetWidth;
+        storyViewer.hidden = false;
+        storyProgressFill.style.transition = "width 3s linear";
+        storyProgressFill.style.width = "100%";
+        storyTimer = setTimeout(closeStory, 3000);
+      };
+
+      content.onclick = event => {
+        if (event.target.closest("[data-instagram-profile]")) {
+          activeView = "profile";
+          render();
+          const stats = content.querySelectorAll(".instagram-profile-stat strong");
+          if (stats.length === 3) stats[1].textContent = "522";
+          const profileName = content.querySelector(".instagram-profile-name");
+          content.querySelector(".instagram-profile-edit")?.before(profileName);
+        } else if (event.target.closest("[data-instagram-home]")) {
+          activeView = "feed";
+          render();
+        } else if (event.target.closest(".instagram-like")) {
+          const button = event.target.closest(".instagram-like");
+          const liked = button.classList.toggle("is-liked");
+          button.setAttribute("aria-pressed", String(liked));
+          button.setAttribute("aria-label", liked ? "좋아요 취소" : "좋아요");
+        } else if (event.target.closest("[data-instagram-story]")) {
+          if (event.target.closest("[data-instagram-story]").dataset.instagramStory === "bn_95819") {
+            openStory();
+          } else {
+            showToast("새 스토리가 없습니다");
+          }
+        }
+      };
+      render();
+      const instagramApp = content.querySelector(".instagram-app");
+      instagramApp.append(storyViewer);
+      instagramApp.querySelectorAll(".instagram-story").forEach((button, index) => {
+        button.dataset.instagramStory = stories[index].name;
+      });
+      storyViewer.querySelector(".instagram-story-close").addEventListener("click", closeStory);
+    }
+
+    function openApp(app) {
+      stopCameraPlayback();
+      clearTimeout(phoneCallTimer);
+      phoneCallTimer = null;
+      phoneCallGeneration += 1;
+      phoneCallActive = false;
+      stopPhoneRinging();
+      appView.classList.remove("is-messages", "is-calendar", "is-photos", "is-camera", "is-notes", "is-phone", "is-music", "is-safari", "is-instagram");
+      phoneScreen.classList.remove("is-camera-open");
+      if (app.name === "메시지") {
+        appView.classList.add("is-messages");
+        renderMessageInbox();
+      } else if (app.name === "캘린더") {
+        renderCalendar();
+      } else if (app.name === "사진") {
+        renderPhotos();
+      } else if (app.name === "카메라") {
+        renderCamera();
+      } else if (app.name === "메모") {
+        renderNotes();
+      } else if (app.name === "전화") {
+        phoneSelectedContact = "";
+        phoneSearchQuery = "";
+        renderPhone("recent");
+      } else if (app.name === "음악") {
+        renderMusic();
+      } else if (app.name === "Safari") {
+        renderSafari();
+      } else if (app.name === "Instagram") {
+        renderInstagram();
+      } else {
+        appView.dataset.messageView = "";
+        document.querySelector("#app-title").textContent = app.name;
+        document.querySelector("#app-content").innerHTML = `<div class="app-eyebrow">${app.eyebrow}</div><h2 class="app-heading">${app.heading}</h2>${app.cards.map(([title, copy]) => `<article class="app-card"><strong>${title}</strong><p>${copy}</p></article>`).join("")}`;
+        document.querySelector("#app-back").setAttribute("aria-label", "홈 화면으로");
+      }
+      appView.classList.add("is-open");
+      appView.setAttribute("aria-hidden", "false");
+      statusBar.classList.add("dark");
+      homeIndicator.classList.add("dark");
+    }
+
+    function closeApp() {
+      stopCameraPlayback();
+      phoneScreen.classList.remove("is-camera-open");
+      clearTimeout(phoneCallTimer);
+      phoneCallTimer = null;
+      phoneCallGeneration += 1;
+      phoneCallActive = false;
+      stopPhoneRinging();
+      if (appView.dataset.noteView === "editor") {
+        renderNotesList();
+        return;
+      }
+      if (appView.dataset.messageView === "thread") {
+        renderMessageInbox();
+        return;
+      }
+      appView.classList.remove("is-open");
+      appView.classList.remove("is-messages");
+      appView.classList.remove("is-calendar");
+      appView.classList.remove("is-photos");
+      appView.classList.remove("is-camera");
+      appView.classList.remove("is-notes");
+      appView.classList.remove("is-phone");
+      appView.classList.remove("is-music");
+      appView.classList.remove("is-safari");
+      appView.classList.remove("is-instagram");
+      appView.setAttribute("aria-hidden", "true");
+      appView.dataset.messageView = "";
+      appView.dataset.noteView = "";
+      appView.dataset.phoneTab = "";
+      statusBar.classList.remove("dark");
+      homeIndicator.classList.remove("dark");
+    }
+
+    document.querySelectorAll(".key[data-digit]").forEach(button => {
+      button.addEventListener("click", () => enterDigit(button.dataset.digit));
+    });
+
+    document.querySelector('[data-action="clear"]').addEventListener("click", () => {
+      passcode = "";
+      updateDots();
+    });
+
+    document.querySelector('[data-action="delete"]').addEventListener("click", () => {
+      passcode = passcode.slice(0, -1);
+      updateDots();
+    });
+
+    document.querySelectorAll("[data-utility]").forEach(button => {
+      button.addEventListener("click", () => showToast(`${button.dataset.utility}를 사용할 준비가 됐어요`));
+    });
+
+    document.querySelector("#app-back").addEventListener("click", closeApp);
+    document.querySelector(".device").addEventListener("keydown", event => {
+      if (/^[0-9]$/.test(event.key) && screenState === "passcode") enterDigit(event.key);
+      if (event.key === "Backspace" && screenState === "passcode") {
+        passcode = passcode.slice(0, -1);
+        updateDots();
+      }
+      if (appView.classList.contains("is-phone") && !phoneCallActive && appView.dataset.phoneTab === "keypad" && !event.target.matches("input, textarea")) {
+        if (/^[0-9*#]$/.test(event.key)) appendPhoneDigit(event.key);
+        else if (event.key === "Backspace") deletePhoneDigit();
+        else if (event.key === "Enter") startPhoneCall();
+      }
+      if (event.key === "Escape") closeApp();
+    });
+
+    homeIndicator.addEventListener("pointerdown", event => {
+      swipeStartY = event.clientY;
+      homeIndicator.setPointerCapture(event.pointerId);
+    });
+
+    homeIndicator.addEventListener("pointerup", event => {
+      if (swipeStartY === null) return;
+      const swipeDistance = event.clientY - swipeStartY;
+      swipeStartY = null;
+      if (screenState === "lock" && swipeDistance < -20) {
+        swipeHandled = true;
+        showPasscode();
+      } else if (screenState === "passcode" && swipeDistance > 20) {
+        swipeHandled = true;
+        showLockScreen();
+      }
+    });
+
+    homeIndicator.addEventListener("pointercancel", () => { swipeStartY = null; });
+    homeIndicator.addEventListener("click", () => {
+      if (swipeHandled) {
+        swipeHandled = false;
+        return;
+      }
+      if (screenState === "lock") showPasscode();
+      else if (screenState === "passcode") showLockScreen();
+    });
+
+    iconPhoto.addEventListener("load", renderApps, { once: true });
+    iconPhoto.src = "./app-icons.png";
+    if (iconPhoto.complete && iconPhoto.naturalWidth) renderApps();
+  </script>
+</body>
+</html>
